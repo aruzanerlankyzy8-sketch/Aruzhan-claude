@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<title>Карусель — 2026 жыл маған үйреткен 7 сабақ</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F4EEE6;--sand:#E7DCCD;--olive:#3E4A3D;--terra:#C8724A;--ink:#2A2A27;--muted:#7A7367}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#ccc;font-family:Inter,sans-serif;color:var(--ink);display:flex;flex-direction:column;gap:40px;align-items:center;padding:40px}
+.slide{width:1080px;height:1350px;position:relative;overflow:hidden;background:var(--cream)}
+.serif{font-family:'Playfair Display',serif}
+.photo{position:absolute;overflow:hidden;background:linear-gradient(135deg,#D9C7B2,#B9A58C 55%,#8F9A85)}
+.photo .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:rgba(255,255,255,.85);font-size:30px;letter-spacing:.08em;text-transform:uppercase;font-weight:500}
+.photo .ph svg{width:84px;height:84px;opacity:.85}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.page{position:absolute;bottom:56px;right:72px;font-size:24px;letter-spacing:.12em;color:var(--muted)}
+.handle{position:absolute;bottom:56px;left:72px;font-size:24px;letter-spacing:.06em;color:var(--muted)}
+.num{font-family:'Playfair Display',serif;font-style:italic;color:var(--terra)}
+h2{font-family:'Playfair Display',serif;font-weight:700;line-height:1.08}
+p.body{font-size:38px;line-height:1.5;color:#4a463f}
+/* cover */
+.cover .photo{inset:0}
+.cover .ph{bottom:40%}
+.cover .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,30,25,0) 35%,rgba(30,30,25,.78) 100%)}
+.cover .txt{position:absolute;left:80px;right:80px;bottom:120px;color:#fff}
+.cover .kicker{font-size:28px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:28px;opacity:.9}
+.cover h1{font-family:'Playfair Display',serif;font-weight:700;font-size:118px;line-height:1.02}
+.cover h1 em{font-weight:500;color:#F2C9A8}
+.cover .sub{font-size:36px;margin-top:30px;opacity:.9}
+.cover .swipe{position:absolute;top:70px;right:72px;color:#fff;font-size:26px;letter-spacing:.14em;text-transform:uppercase;border:2px solid rgba(255,255,255,.7);border-radius:60px;padding:14px 30px}
+/* layout A: photo top */
+.a .photo{left:72px;right:72px;top:72px;height:700px;border-radius:28px}
+.a .txt{position:absolute;left:72px;right:72px;top:820px}
+.a .num{font-size:64px}
+.a h2{font-size:76px;margin:6px 0 26px}
+/* layout B: text card, no photo */
+.b{background:var(--olive);color:var(--cream)}
+.b .num{position:absolute;top:40px;right:60px;font-size:420px;line-height:1;color:rgba(244,238,230,.12)}
+.b .txt{position:absolute;left:90px;right:90px;top:50%;transform:translateY(-50%)}
+.b .tag{display:inline-block;font-size:26px;letter-spacing:.18em;text-transform:uppercase;color:#F2C9A8;margin-bottom:34px}
+.b h2{font-size:96px;margin-bottom:44px}
+.b p.body{color:rgba(244,238,230,.85);font-size:42px}
+.b .page,.b .handle{color:rgba(244,238,230,.55)}
+/* layout C: photo right half */
+.c{background:var(--sand)}
+.c .photo{right:0;top:0;bottom:0;width:470px}
+.c .txt{position:absolute;left:72px;width:480px;top:50%;transform:translateY(-50%)}
+.c .num{font-size:110px;line-height:1}
+.c h2{font-size:72px;margin:24px 0 34px}
+.c p.body{font-size:36px}
+/* final */
+.f{background:var(--terra);color:#fff;text-align:center}
+.f .photo{left:50%;top:150px;width:360px;height:360px;margin-left:-180px;border-radius:50%;border:10px solid rgba(255,255,255,.35)}
+.f .txt{position:absolute;left:90px;right:90px;top:580px}
+.f h2{font-size:100px;margin-bottom:36px}
+.f p{font-size:40px;line-height:1.5;opacity:.95}
+.f .cta{display:flex;justify-content:center;gap:24px;margin-top:60px}
+.f .cta span{background:rgba(255,255,255,.18);border-radius:60px;padding:20px 36px;font-size:30px}
+.f .handle,.f .page{color:rgba(255,255,255,.75)}
+</style>
+</head>
+<body>
+<template id="ph"><div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg><span></span></div></template>
+
+<section class="slide cover">
+  <div class="photo" data-n="1"></div><div class="shade"></div>
+  <div class="swipe">Парақтаңыз →</div>
+  <div class="txt">
+    <div class="kicker">Жыл соңындағы ой</div>
+    <h1>2026 жыл маған үйреткен <em>7 сабақ</em></h1>
+    <div class="sub">Өзіме және саған жазған хат</div>
+  </div>
+</section>
+
+<section class="slide a">
+  <div class="photo" data-n="2"></div>
+  <div class="txt"><div class="num">01</div><h2>Баяу жүру — тоқтау емес</h2>
+  <p class="body">Бәрін бірден үлгеруге тырыстым. Кейін түсіндім: кішкентай, бірақ күнделікті қадам үлкен нәтиже береді.</p></div>
+  <div class="handle">@сіздің_ник</div><div class="page">02 / 09</div>
+</section>
+
+<section class="slide b">
+  <div class="num">02</div>
+  <div class="txt"><div class="tag">Сабақ 02</div><h2>«Жоқ» деп айтуды үйрендім</h2>
+  <p class="body">Әр өтінішке келісе берсең, өзіңе уақыт қалмайды. Шекара қою — өзіңді құрметтеу.</p></div>
+  <div class="handle">@сіздің_ник</div><div class="page">03 / 09</div>
+</section>
+
+<section class="slide c">
+  <div class="photo" data-n="3"></div>
+  <div class="txt"><div class="num">03</div><h2>Салыстыру қуанышты ұрлайды</h2>
+  <p class="body">Әркімнің өз жолы, өз уақыты бар. Енді мен өзімді тек кешегі өзіммен салыстырамын.</p></div>
+  <div class="handle">@сіздің_ник</div><div class="page">04 / 09</div>
+</section>
+
+<section class="slide a">
+  <div class="photo" data-n="4"></div>
+  <div class="txt"><div class="num">04</div><h2>Денсаулық — бәрінің негізі</h2>
+  <p class="body">Жақсы ұйқы, су, кешкі серуен. Қарапайым нәрселер көңіл-күйді түбегейлі өзгертеді.</p></div>
+  <div class="handle">@сіздің_ник</div><div class="page">05 / 09</div>
+</section>
+
+<section class="slide c">
+  <div class="photo" data-n="5"></div>
+  <div class="txt"><div class="num">05</div><h2>Жақындарыңа уақыт бөл</h2>
+  <p class="body">Ең жылы естеліктерім — отбасыммен бірге ішкен шай мен ұзақ әңгімелер.</p></div>
+  <div class="handle">@сіздің_ник</div><div class="page">06 / 09</div>
+</section>
+
+<section class="slide b">
+  <div class="num">06</div>
+  <div class="txt"><div class="tag">Сабақ 06</div><h2>Қате — бұл тәжірибе</h2>
+  <p class="body">Әр қателігім бір нәрсеге үйретті. Енді қателесуден қорықпаймын, тек одан сабақ аламын.</p></div>
+  <div class="handle">@сіздің_ник</div><div class="page">07 / 09</div>
+</section>
+
+<section class="slide a">
+  <div class="photo" data-n="6"></div>
+  <div class="txt"><div class="num">07</div><h2>Ең алдымен өзіңе сен</h2>
+  <p class="body">Ешкім сенбесе де, бастай беруге болады. Ең бастысы — өзің өзіңе сенуің керек.</p></div>
+  <div class="handle">@сіздің_ник</div><div class="page">08 / 09</div>
+</section>
+
+<section class="slide f">
+  <div class="photo" data-n="7"></div>
+  <div class="txt"><h2>Ал сіз биыл не үйрендіңіз?</h2>
+  <p>Пікірде бөлісіңіз, бәрін оқимын 🤍</p>
+  <div class="cta"><span>Сақтап қойыңыз</span><span>Досыңызға жіберіңіз</span></div></div>
+  <div class="handle">@сіздің_ник</div><div class="page">09 / 09</div>
+</section>
+
+<script>
+const tpl=document.getElementById('ph');
+document.querySelectorAll('.photo').forEach(el=>{
+  const n=el.dataset.n;
+  const ph=tpl.content.cloneNode(true);ph.querySelector('span').textContent='Фото '+n;el.appendChild(ph);
+  const img=new Image();img.src='photos/'+n+'.jpg';img.onerror=()=>img.remove();el.appendChild(img);
+});
+</script>
+</body>
+</html>
