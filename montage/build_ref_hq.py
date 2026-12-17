@@ -5,7 +5,15 @@ S = '/tmp/claude-0/s/206219165553/scratchpad'
 SRC, SEG = f'{S}/src', f'{S}/seg_ref_hq'
 os.makedirs(SEG, exist_ok=True)
 W, H, FPS = 1080, 1920, 30
-END = 31.6
+END = 33.6
+BOLD = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+def place_label(txt, color):
+    tp = f'{S}/txt_place_{txt[0]}.txt'; open(tp, 'w', encoding='utf-8').write(txt)
+    fs = "if(lt(t,0.15),130*(1.3-0.3*t/0.15),130)"
+    return (f",drawbox=x=0:y=1560:w=iw:h=210:color=black@0.45:t=fill"
+            f",drawtext=fontfile={BOLD}:textfile={tp}:fontsize='{fs}':fontcolor={color}:borderw=6:bordercolor=black@0.7"
+            f":x=(w-text_w)/2:y=1665-text_h/2")
+
 
 def run(cmd):
     r = subprocess.run(cmd, capture_output=True, text=True)
@@ -92,10 +100,11 @@ TL = [
     (23.30, 'v', dict(name='IMG_7184', ss=4.4, speed=1.2)),
     (24.53, 'v', dict(name='IMG_7177', ss=0.3)),
     (25.93, 'v', dict(name='IMG_7169', ss=2.0)),
-    (27.67, 'v', dict(name='IMG_7169', ss=8.0)),
-    (29.27, 'v', dict(name='IMG_7168', ss=0.0)),
-    (30.27, 'p', dict(name='IMG_3931.JPG')),
-    (END, 'p', dict(name='IMG_3936.JPG', extra=f",fade=t=out:st=0.6:d=0.7")),
+    (27.00, 'v', dict(name='IMG_7168', ss=0.3)),
+    (28.20, 'p', dict(name='IMG_3935.JPG', extra=place_label('1 ОРЫН', '0xFFD54A'))),
+    (29.27, 'p', dict(name='IMG_3931.JPG', extra=place_label('2 ОРЫН', '0xE6EEF5'))),
+    (30.27, 'p', dict(name='IMG_3933.JPG', extra=place_label('3 ОРЫН', '0xE8A25C'))),
+    (END, 'p', dict(name='IMG_3936.JPG', z=(1.0, 1.04), extra=",fade=t=out:st=2.5:d=0.83")),
 ]
 
 segs, prev = [], 0
@@ -115,7 +124,7 @@ run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', lst, '-c
 os.makedirs(f'{S}/out', exist_ok=True)
 # version with the reference sound
 run(['ffmpeg', '-y', '-v', 'error', '-i', f'{S}/ref_concat_hq.mp4', '-i', f'{S}/ref/ref.mp4',
-     '-filter_complex', f'[1:a]atrim=0:{END},afade=t=out:st={END - 0.8}:d=0.8,loudnorm=I=-14:TP=-1.5,aresample=48000[a]',
+     '-filter_complex', f'[1:a]atrim=0:{END},afade=t=out:st=30.6:d=1.2,apad,atrim=0:{END},loudnorm=I=-14:TP=-1.5,aresample=48000[a]',
      '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart',
      f'{S}/out/volleyball_ref_style_HQ.mp4'])
 # silent version (to add the sound inside TikTok)
