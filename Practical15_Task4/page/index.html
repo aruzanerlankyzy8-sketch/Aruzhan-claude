@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Практикалық жұмыс 15 — 4-тапсырма</title>
-<meta name="claude:search" content="C# LINQ practical exercise page: doctors' workload in a medical information system. Shows the results table, the full C# program with a Copy button and the console output. Reads like a lab report in Kazakh with code listing.">
+<meta name="claude:search" content="C# LINQ practical exercise page: doctors' workload in a medical information system. Interactive console menu program. Shows the results summary, the full C# program with a Copy button and the console output. Reads like a lab report in Kazakh with code listing.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500&family=Inter:wght@400;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#e9e9f2);--acc:light-dark(#1d2bd8,#8f99ff);--mut:light-dark(#5c6070,#a0a4b8);--line:light-dark(#e3e5ec,#262838);--code:light-dark(#f5f6fa,#151726)}
@@ -29,7 +29,7 @@ footer{color:var(--mut);font-size:14px;padding:40px 0 48px}
 </style></head><body>
 <header><div class="w"><div>Практикалық жұмыс №15 · C# LINQ</div>
 <h1>4-тапсырма. Дәрігерлердің жұмыс жүктемесі</h1>
-<p>Серік пен Қасымова дәрігерлер ең көп — 2 пациенттен қабылдаған. Пациенті 2-ден көп дәрігер жоқ. Операторлар: GroupBy(), Count(), Max(), OrderByDescending().</p></div></header>
+<p>Серік пен Қасымова дәрігерлер ең көп — 2 пациенттен қабылдаған. Пациенті 2-ден көп дәрігер жоқ. Бағдарлама мәзір арқылы жұмыс істейді: тапсырма нөмірін таңдап, сұранысты орындайсыз. Операторлар: GroupBy(), Count(), Max(), OrderByDescending().</p></div></header>
 <nav><a href="#results">Нәтиже</a><a href="#code">Код</a><a href="#output">Консоль нәтижесі</a></nav>
 <main class="w">
 <h2 id="results">Нәтиже</h2>
@@ -48,6 +48,7 @@ footer{color:var(--mut);font-size:14px;padding:40px 0 48px}
 // 4-практикалық жұмыс. Дәрігерлердің жұмыс жүктемесін есептеу
 // Мақсаты: Емхана дәрігерлерінің қабылдаған пациенттер санын анықтау.
 // LINQ операторлары: GroupBy(), Count(), Max(), OrderByDescending()
+// Әр сұраныс Query Syntax және Method Syntax тәсілдерімен жазылған.
 
 using System.Text;
 
@@ -66,199 +67,470 @@ public class Patient
 
 public class Program
 {
+    // Бастапқы деректер жиыны
+    static List&lt;Patient&gt; patients = new List&lt;Patient&gt;
+    {
+        new Patient { Id=1, FullName=&quot;Алиев Нұрлан&quot;, Age=45, Gender=&quot;Ер&quot;, Diagnosis=&quot;Қант диабеті&quot;,
+            Department=&quot;Эндокринология&quot;, VisitDate=new DateTime(2026,12,1),
+            Doctor=&quot;Серік дәрігер&quot;, IsHospitalized=true },
+
+        new Patient { Id=2, FullName=&quot;Сейітова Айгүл&quot;, Age=32, Gender=&quot;Әйел&quot;, Diagnosis=&quot;Гипертония&quot;,
+            Department=&quot;Кардиология&quot;, VisitDate=new DateTime(2026,12,2),
+            Doctor=&quot;Қасымова дәрігер&quot;, IsHospitalized=false },
+
+        new Patient { Id=3, FullName=&quot;Омаров Данияр&quot;, Age=60, Gender=&quot;Ер&quot;, Diagnosis=&quot;Жүрек ауруы&quot;,
+            Department=&quot;Кардиология&quot;, VisitDate=new DateTime(2026,12,3),
+            Doctor=&quot;Қасымова дәрігер&quot;, IsHospitalized=true },
+
+        new Patient { Id=4, FullName=&quot;Мұратова Әлия&quot;, Age=25, Gender=&quot;Әйел&quot;, Diagnosis=&quot;Гастрит&quot;,
+            Department=&quot;Гастроэнтерология&quot;, VisitDate=new DateTime(2026,12,4),
+            Doctor=&quot;Ахметов дәрігер&quot;, IsHospitalized=false },
+
+        new Patient { Id=5, FullName=&quot;Беков Арман&quot;, Age=70, Gender=&quot;Ер&quot;, Diagnosis=&quot;Қант диабеті&quot;,
+            Department=&quot;Эндокринология&quot;, VisitDate=new DateTime(2026,12,5),
+            Doctor=&quot;Серік дәрігер&quot;, IsHospitalized=true }
+    };
+
     public static void Main()
     {
         Console.OutputEncoding = Encoding.UTF8;
+        Console.InputEncoding = Encoding.UTF8;
 
-        // Бастапқы деректер жиыны
-        List&lt;Patient&gt; patients = new List&lt;Patient&gt;
+        while (true)
         {
-            new Patient { Id=1, FullName=&quot;Алиев Нұрлан&quot;, Age=45, Gender=&quot;Ер&quot;, Diagnosis=&quot;Қант диабеті&quot;,
-                Department=&quot;Эндокринология&quot;, VisitDate=new DateTime(2026,12,1),
-                Doctor=&quot;Серік дәрігер&quot;, IsHospitalized=true },
+            ShowMenu();
+            string choice = Console.ReadLine();
+            if (choice == null) return;          // енгізу аяқталса — шығу
+            Console.WriteLine();
 
-            new Patient { Id=2, FullName=&quot;Сейітова Айгүл&quot;, Age=32, Gender=&quot;Әйел&quot;, Diagnosis=&quot;Гипертония&quot;,
-                Department=&quot;Кардиология&quot;, VisitDate=new DateTime(2026,12,2),
-                Doctor=&quot;Қасымова дәрігер&quot;, IsHospitalized=false },
-
-            new Patient { Id=3, FullName=&quot;Омаров Данияр&quot;, Age=60, Gender=&quot;Ер&quot;, Diagnosis=&quot;Жүрек ауруы&quot;,
-                Department=&quot;Кардиология&quot;, VisitDate=new DateTime(2026,12,3),
-                Doctor=&quot;Қасымова дәрігер&quot;, IsHospitalized=true },
-
-            new Patient { Id=4, FullName=&quot;Мұратова Әлия&quot;, Age=25, Gender=&quot;Әйел&quot;, Diagnosis=&quot;Гастрит&quot;,
-                Department=&quot;Гастроэнтерология&quot;, VisitDate=new DateTime(2026,12,4),
-                Doctor=&quot;Ахметов дәрігер&quot;, IsHospitalized=false },
-
-            new Patient { Id=5, FullName=&quot;Беков Арман&quot;, Age=70, Gender=&quot;Ер&quot;, Diagnosis=&quot;Қант диабеті&quot;,
-                Department=&quot;Эндокринология&quot;, VisitDate=new DateTime(2026,12,5),
-                Doctor=&quot;Серік дәрігер&quot;, IsHospitalized=true }
-        };
-
-        Console.WriteLine(&quot;=== 4-практикалық жұмыс. Дәрігерлердің жұмыс жүктемесін есептеу ===\n&quot;);
-
-        // ---------------------------------------------------------------
-        // 1. Әр дәрігердің қабылдаған пациенттер санын есептеңіз
-        // ---------------------------------------------------------------
-        Console.WriteLine(&quot;1. Әр дәрігердің қабылдаған пациенттер саны&quot;);
-
-        // Query Syntax
-        var doctorLoadQuery =
-            from p in patients
-            group p by p.Doctor into g
-            select new { Doctor = g.Key, Count = g.Count() };
-
-        Console.WriteLine(&quot;   [Query Syntax]&quot;);
-        foreach (var d in doctorLoadQuery)
-            Console.WriteLine($&quot;   {d.Doctor,-20} — {d.Count} пациент&quot;);
-
-        // Method Syntax
-        var doctorLoad = patients
-            .GroupBy(p =&gt; p.Doctor)
-            .Select(g =&gt; new
+            switch (choice.Trim())
             {
-                Doctor = g.Key,
-                Count = g.Count(),
-                Patients = g.Select(p =&gt; p.FullName).ToList()
-            })
-            .ToList();
+                case &quot;1&quot;: DoctorPatientCount(); break;
+                case &quot;2&quot;: TopDoctor(); break;
+                case &quot;3&quot;: DoctorsMoreThanTwo(); break;
+                case &quot;4&quot;: SortByWorkload(); break;
+                case &quot;5&quot;: DoctorsMoreThanN(); break;
+                case &quot;6&quot;: PatientsOfDoctor(); break;
+                case &quot;7&quot;: WorkloadStatistics(); break;
+                case &quot;0&quot;:
+                    Console.WriteLine(&quot;Бағдарлама аяқталды. Сау болыңыз!&quot;);
+                    return;
+                default:
+                    Console.WriteLine(&quot;Қате таңдау! 0–7 аралығындағы санды енгізіңіз.&quot;);
+                    break;
+            }
 
-        Console.WriteLine(&quot;   [Method Syntax]&quot;);
-        foreach (var d in doctorLoad)
-            Console.WriteLine($&quot;   {d.Doctor,-20} — {d.Count} пациент ({string.Join(&quot;, &quot;, d.Patients)})&quot;);
-        Console.WriteLine();
+            Console.WriteLine(&quot;\nЖалғастыру үшін Enter басыңыз...&quot;);
+            if (Console.ReadLine() == null) return;
+        }
+    }
 
-        // ---------------------------------------------------------------
-        // 2. Ең көп пациент қабылдаған дәрігерді табыңыз
-        // ---------------------------------------------------------------
-        Console.WriteLine(&quot;2. Ең көп пациент қабылдаған дәрігер(лер)&quot;);
+    static void ShowMenu()
+    {
+        if (!Console.IsOutputRedirected) Console.Clear();
+        Console.WriteLine(&quot;=============================================&quot;);
+        Console.WriteLine(&quot; ДӘРІГЕРЛЕРДІҢ ЖҰМЫС ЖҮКТЕМЕСІН ЕСЕПТЕУ&quot;);
+        Console.WriteLine(&quot;=============================================&quot;);
+        Console.WriteLine(&quot; 1. Әр дәрігердің қабылдаған пациенттер саны&quot;);
+        Console.WriteLine(&quot; 2. Ең көп пациент қабылдаған дәрігер&quot;);
+        Console.WriteLine(&quot; 3. Пациент саны 2-ден жоғары дәрігерлер&quot;);
+        Console.WriteLine(&quot; 4. Дәрігерлерді жұмыс жүктемесі бойынша сұрыптау&quot;);
+        Console.WriteLine(&quot; 5. Пациент саны N-нен жоғары дәрігерлер&quot;);
+        Console.WriteLine(&quot; 6. Дәрігердің пациенттерін көру&quot;);
+        Console.WriteLine(&quot; 7. Жұмыс жүктемесі бойынша статистика&quot;);
+        Console.WriteLine(&quot; 0. Бағдарламадан шығу&quot;);
+        Console.WriteLine(&quot;---------------------------------------------&quot;);
+        Console.Write(&quot; Тапсырма нөмірін таңдаңыз: &quot;);
+    }
 
-        // Max() арқылы ең үлкен жүктемені табамыз
-        int maxCount = doctorLoad.Max(d =&gt; d.Count);
+    // 1. Әр дәрігердің қабылдаған пациенттер санын есептеу — GroupBy(), Count()
+    static void DoctorPatientCount()
+    {
+        Console.WriteLine(&quot;--- 1. Әр дәрігердің қабылдаған пациенттер саны ---&quot;);
 
         // Query Syntax
-        var topDoctorsQuery =
-            from d in doctorLoad
-            where d.Count == maxCount
-            select d.Doctor;
-
-        Console.WriteLine($&quot;   [Query Syntax]  Максималды жүктеме: {maxCount} пациент&quot;);
-        foreach (var name in topDoctorsQuery)
-            Console.WriteLine($&quot;   {name}&quot;);
-
-        // Method Syntax
-        var topDoctor = doctorLoad
-            .OrderByDescending(d =&gt; d.Count)
-            .FirstOrDefault();
-
-        Console.WriteLine($&quot;   [Method Syntax] Бірінші орындағы дәрігер: {topDoctor?.Doctor} ({topDoctor?.Count} пациент)&quot;);
-        Console.WriteLine();
-
-        // ---------------------------------------------------------------
-        // 3. Пациент саны 2-ден жоғары дәрігерлерді шығарыңыз
-        // ---------------------------------------------------------------
-        Console.WriteLine(&quot;3. Пациент саны 2-ден жоғары (&gt; 2) дәрігерлер&quot;);
-
-        // Query Syntax
-        var busyDoctorsQuery =
+        var query =
             from p in patients
             group p by p.Doctor into g
-            where g.Count() &gt; 2
             select new { Doctor = g.Key, Count = g.Count() };
 
+        Console.WriteLine(&quot;[Query Syntax]&quot;);
+        foreach (var d in query)
+            Console.WriteLine($&quot;  {d.Doctor,-20} — {d.Count} пациент&quot;);
+
         // Method Syntax
-        var busyDoctors = patients
+        var method = patients
             .GroupBy(p =&gt; p.Doctor)
-            .Where(g =&gt; g.Count() &gt; 2)
+            .Select(g =&gt; new { Doctor = g.Key, Count = g.Count() });
+
+        Console.WriteLine(&quot;[Method Syntax]&quot;);
+        foreach (var d in method)
+            Console.WriteLine($&quot;  {d.Doctor,-20} — {d.Count} пациент&quot;);
+    }
+
+    // 2. Ең көп пациент қабылдаған дәрігер — Max(), OrderByDescending()
+    static void TopDoctor()
+    {
+        Console.WriteLine(&quot;--- 2. Ең көп пациент қабылдаған дәрігер ---&quot;);
+
+        var load = patients
+            .GroupBy(p =&gt; p.Doctor)
             .Select(g =&gt; new { Doctor = g.Key, Count = g.Count() })
             .ToList();
 
-        if (busyDoctors.Any())
-        {
-            foreach (var d in busyDoctors)
-                Console.WriteLine($&quot;   {d.Doctor} — {d.Count} пациент&quot;);
-        }
-        else
-        {
-            Console.WriteLine($&quot;   [Query Syntax]  табылды: {busyDoctorsQuery.Count()}&quot;);
-            Console.WriteLine($&quot;   [Method Syntax] табылды: {busyDoctors.Count}&quot;);
-            Console.WriteLine(&quot;   Пациент саны 2-ден жоғары дәрігер жоқ (ең көбі — 2 пациент).&quot;);
-        }
+        int max = load.Max(d =&gt; d.Count);
 
-        // Қосымша: 2 және одан көп пациенті бар дәрігерлер (&gt;= 2)
-        var doctors2OrMore = doctorLoad.Where(d =&gt; d.Count &gt;= 2);
-        Console.WriteLine(&quot;   Қосымша — пациент саны 2 және одан көп (&gt;= 2) дәрігерлер:&quot;);
-        foreach (var d in doctors2OrMore)
-            Console.WriteLine($&quot;   {d.Doctor} — {d.Count} пациент&quot;);
-        Console.WriteLine();
+        // Query Syntax — максимумға тең барлық дәрігерлер
+        var query =
+            from d in load
+            where d.Count == max
+            select d.Doctor;
 
-        // ---------------------------------------------------------------
-        // 4. Дәрігерлерді жұмыс жүктемесі бойынша сұрыптаңыз
-        // ---------------------------------------------------------------
-        Console.WriteLine(&quot;4. Дәрігерлер жұмыс жүктемесі бойынша (кему ретімен)&quot;);
+        Console.WriteLine($&quot;[Query Syntax]  Максималды жүктеме: {max} пациент&quot;);
+        foreach (var name in query)
+            Console.WriteLine($&quot;  {name}&quot;);
+
+        // Method Syntax — бірінші орындағы дәрігер
+        var top = load.OrderByDescending(d =&gt; d.Count).FirstOrDefault();
+        Console.WriteLine($&quot;[Method Syntax] {top?.Doctor} — {top?.Count} пациент&quot;);
+    }
+
+    // 3. Пациент саны 2-ден жоғары дәрігерлер — GroupBy(), Where(), Count()
+    static void DoctorsMoreThanTwo()
+    {
+        Console.WriteLine(&quot;--- 3. Пациент саны 2-ден жоғары дәрігерлер ---&quot;);
+        PrintDoctorsAbove(2);
+    }
+
+    // 4. Дәрігерлерді жұмыс жүктемесі бойынша сұрыптау — OrderByDescending()
+    static void SortByWorkload()
+    {
+        Console.WriteLine(&quot;--- 4. Жұмыс жүктемесі бойынша сұрыптау (кему ретімен) ---&quot;);
 
         // Query Syntax
-        var sortedQuery =
+        var query =
             from p in patients
             group p by p.Doctor into g
             orderby g.Count() descending, g.Key
             select new { Doctor = g.Key, Count = g.Count() };
 
-        Console.WriteLine(&quot;   [Query Syntax]&quot;);
-        int rank = 1;
-        foreach (var d in sortedQuery)
-            Console.WriteLine($&quot;   {rank++}. {d.Doctor,-20} — {d.Count} пациент&quot;);
+        Console.WriteLine(&quot;[Query Syntax]&quot;);
+        int i = 1;
+        foreach (var d in query)
+            Console.WriteLine($&quot;  {i++}. {d.Doctor,-20} — {d.Count} пациент&quot;);
 
         // Method Syntax
-        var sorted = patients
+        var method = patients
             .GroupBy(p =&gt; p.Doctor)
             .Select(g =&gt; new { Doctor = g.Key, Count = g.Count() })
             .OrderByDescending(d =&gt; d.Count)
             .ThenBy(d =&gt; d.Doctor);
 
-        Console.WriteLine(&quot;   [Method Syntax]&quot;);
-        rank = 1;
+        Console.WriteLine(&quot;[Method Syntax]&quot;);
+        i = 1;
+        foreach (var d in method)
+            Console.WriteLine($&quot;  {i++}. {d.Doctor,-20} — {d.Count} пациент&quot;);
+    }
+
+    // 5. Пайдаланушы енгізген N саннан көп пациенті бар дәрігерлер
+    static void DoctorsMoreThanN()
+    {
+        Console.Write(&quot;N санын енгізіңіз: &quot;);
+        string input = Console.ReadLine();
+        if (!int.TryParse(input, out int n) || n &lt; 0)
+        {
+            Console.WriteLine(&quot;Қате! Теріс емес бүтін сан енгізіңіз.&quot;);
+            return;
+        }
+        Console.WriteLine($&quot;--- 5. Пациент саны {n}-ден жоғары дәрігерлер ---&quot;);
+        PrintDoctorsAbove(n);
+    }
+
+    static void PrintDoctorsAbove(int n)
+    {
+        // Query Syntax
+        var query =
+            from p in patients
+            group p by p.Doctor into g
+            where g.Count() &gt; n
+            select new { Doctor = g.Key, Count = g.Count() };
+
+        // Method Syntax
+        var method = patients
+            .GroupBy(p =&gt; p.Doctor)
+            .Where(g =&gt; g.Count() &gt; n)
+            .Select(g =&gt; new { Doctor = g.Key, Count = g.Count() })
+            .ToList();
+
+        Console.WriteLine($&quot;[Query Syntax]  табылды: {query.Count()}&quot;);
+        Console.WriteLine($&quot;[Method Syntax] табылды: {method.Count}&quot;);
+
+        if (method.Any())
+            foreach (var d in method)
+                Console.WriteLine($&quot;  {d.Doctor} — {d.Count} пациент&quot;);
+        else
+            Console.WriteLine($&quot;  Пациент саны {n}-ден жоғары дәрігер жоқ &quot; +
+                              $&quot;(ең көбі — {patients.GroupBy(p =&gt; p.Doctor).Max(g =&gt; g.Count())} пациент).&quot;);
+    }
+
+    // 6. Таңдалған дәрігердің пациенттері
+    static void PatientsOfDoctor()
+    {
+        var doctors = patients.Select(p =&gt; p.Doctor).Distinct().ToList();
+        Console.WriteLine(&quot;Дәрігерлер:&quot;);
+        for (int k = 0; k &lt; doctors.Count; k++)
+            Console.WriteLine($&quot;  {k + 1}. {doctors[k]}&quot;);
+        Console.Write(&quot;Дәрігер нөмірін немесе тегін енгізіңіз: &quot;);
+        string input = (Console.ReadLine() ?? &quot;&quot;).Trim();
+
+        string doctor = int.TryParse(input, out int idx) &amp;&amp; idx &gt;= 1 &amp;&amp; idx &lt;= doctors.Count
+            ? doctors[idx - 1]
+            : doctors.FirstOrDefault(d =&gt; input.Length &gt; 0 &amp;&amp;
+                                          d.StartsWith(input, StringComparison.OrdinalIgnoreCase));
+        if (doctor == null)
+        {
+            Console.WriteLine(&quot;Мұндай дәрігер табылмады.&quot;);
+            return;
+        }
+
+        // Query Syntax
+        var query =
+            from p in patients
+            where p.Doctor == doctor
+            orderby p.VisitDate
+            select p;
+
+        Console.WriteLine($&quot;--- 6. {doctor}: {query.Count()} пациент ---&quot;);
+        foreach (var p in query)
+            Console.WriteLine($&quot;  {p.FullName,-16} {p.Age,3} жас  {p.Diagnosis,-13} {p.VisitDate:dd.MM.yyyy}&quot; +
+                              (p.IsHospitalized ? &quot;  (стационар)&quot; : &quot;&quot;));
+    }
+
+    // 7. Жұмыс жүктемесі бойынша статистика
+    static void WorkloadStatistics()
+    {
+        Console.WriteLine(&quot;--- 7. Жұмыс жүктемесі бойынша статистика ---&quot;);
+
+        var load = patients
+            .GroupBy(p =&gt; p.Doctor)
+            .Select(g =&gt; new
+            {
+                Doctor = g.Key,
+                Count = g.Count(),
+                Hospitalized = g.Count(p =&gt; p.IsHospitalized)
+            })
+            .OrderByDescending(d =&gt; d.Count)
+            .ThenBy(d =&gt; d.Doctor)
+            .ToList();
+
         int total = patients.Count();
-        foreach (var d in sorted)
-            Console.WriteLine($&quot;   {rank++}. {d.Doctor,-20} — {d.Count} пациент ({100.0 * d.Count / total:F0}%)&quot;);
+        Console.WriteLine($&quot;  Барлық пациент:          {total}&quot;);
+        Console.WriteLine($&quot;  Дәрігерлер саны:         {load.Count}&quot;);
+        Console.WriteLine($&quot;  Орташа жүктеме:          {load.Average(d =&gt; d.Count):F1} пациент&quot;);
+        Console.WriteLine($&quot;  Ең үлкен жүктеме (Max):  {load.Max(d =&gt; d.Count)}&quot;);
+        Console.WriteLine($&quot;  Ең аз жүктеме (Min):     {load.Min(d =&gt; d.Count)}&quot;);
+        Console.WriteLine();
+        Console.WriteLine($&quot;  {&quot;Дәрігер&quot;,-20} {&quot;Пациент&quot;,7} {&quot;Үлесі&quot;,6} {&quot;Стационар&quot;,10}&quot;);
+        foreach (var d in load)
+            Console.WriteLine($&quot;  {d.Doctor,-20} {d.Count,7} {100.0 * d.Count / total,5:F0}% {d.Hospitalized,10}&quot;);
     }
 }
 </pre>
-<h2 id="output">Консоль нәтижесі</h2>
-<pre>=== 4-практикалық жұмыс. Дәрігерлердің жұмыс жүктемесін есептеу ===
+<h2 id="output">Консоль нәтижесі (мәзір: 1→7, қате таңдау, 0)</h2>
+<pre>
+=============================================
+ ДӘРІГЕРЛЕРДІҢ ЖҰМЫС ЖҮКТЕМЕСІН ЕСЕПТЕУ
+=============================================
+ 1. Әр дәрігердің қабылдаған пациенттер саны
+ 2. Ең көп пациент қабылдаған дәрігер
+ 3. Пациент саны 2-ден жоғары дәрігерлер
+ 4. Дәрігерлерді жұмыс жүктемесі бойынша сұрыптау
+ 5. Пациент саны N-нен жоғары дәрігерлер
+ 6. Дәрігердің пациенттерін көру
+ 7. Жұмыс жүктемесі бойынша статистика
+ 0. Бағдарламадан шығу
+---------------------------------------------
+ Тапсырма нөмірін таңдаңыз: 
+--- 1. Әр дәрігердің қабылдаған пациенттер саны ---
+[Query Syntax]
+  Серік дәрігер        — 2 пациент
+  Қасымова дәрігер     — 2 пациент
+  Ахметов дәрігер      — 1 пациент
+[Method Syntax]
+  Серік дәрігер        — 2 пациент
+  Қасымова дәрігер     — 2 пациент
+  Ахметов дәрігер      — 1 пациент
 
-1. Әр дәрігердің қабылдаған пациенттер саны
-   [Query Syntax]
-   Серік дәрігер        — 2 пациент
-   Қасымова дәрігер     — 2 пациент
-   Ахметов дәрігер      — 1 пациент
-   [Method Syntax]
-   Серік дәрігер        — 2 пациент (Алиев Нұрлан, Беков Арман)
-   Қасымова дәрігер     — 2 пациент (Сейітова Айгүл, Омаров Данияр)
-   Ахметов дәрігер      — 1 пациент (Мұратова Әлия)
+Жалғастыру үшін Enter басыңыз...
 
-2. Ең көп пациент қабылдаған дәрігер(лер)
-   [Query Syntax]  Максималды жүктеме: 2 пациент
-   Серік дәрігер
-   Қасымова дәрігер
-   [Method Syntax] Бірінші орындағы дәрігер: Серік дәрігер (2 пациент)
+=============================================
+ ДӘРІГЕРЛЕРДІҢ ЖҰМЫС ЖҮКТЕМЕСІН ЕСЕПТЕУ
+=============================================
+ 1. Әр дәрігердің қабылдаған пациенттер саны
+ 2. Ең көп пациент қабылдаған дәрігер
+ 3. Пациент саны 2-ден жоғары дәрігерлер
+ 4. Дәрігерлерді жұмыс жүктемесі бойынша сұрыптау
+ 5. Пациент саны N-нен жоғары дәрігерлер
+ 6. Дәрігердің пациенттерін көру
+ 7. Жұмыс жүктемесі бойынша статистика
+ 0. Бағдарламадан шығу
+---------------------------------------------
+ Тапсырма нөмірін таңдаңыз: 
+--- 2. Ең көп пациент қабылдаған дәрігер ---
+[Query Syntax]  Максималды жүктеме: 2 пациент
+  Серік дәрігер
+  Қасымова дәрігер
+[Method Syntax] Серік дәрігер — 2 пациент
 
-3. Пациент саны 2-ден жоғары (&gt; 2) дәрігерлер
-   [Query Syntax]  табылды: 0
-   [Method Syntax] табылды: 0
-   Пациент саны 2-ден жоғары дәрігер жоқ (ең көбі — 2 пациент).
-   Қосымша — пациент саны 2 және одан көп (&gt;= 2) дәрігерлер:
-   Серік дәрігер — 2 пациент
-   Қасымова дәрігер — 2 пациент
+Жалғастыру үшін Enter басыңыз...
 
-4. Дәрігерлер жұмыс жүктемесі бойынша (кему ретімен)
-   [Query Syntax]
-   1. Қасымова дәрігер     — 2 пациент
-   2. Серік дәрігер        — 2 пациент
-   3. Ахметов дәрігер      — 1 пациент
-   [Method Syntax]
-   1. Қасымова дәрігер     — 2 пациент (40%)
-   2. Серік дәрігер        — 2 пациент (40%)
-   3. Ахметов дәрігер      — 1 пациент (20%)
+=============================================
+ ДӘРІГЕРЛЕРДІҢ ЖҰМЫС ЖҮКТЕМЕСІН ЕСЕПТЕУ
+=============================================
+ 1. Әр дәрігердің қабылдаған пациенттер саны
+ 2. Ең көп пациент қабылдаған дәрігер
+ 3. Пациент саны 2-ден жоғары дәрігерлер
+ 4. Дәрігерлерді жұмыс жүктемесі бойынша сұрыптау
+ 5. Пациент саны N-нен жоғары дәрігерлер
+ 6. Дәрігердің пациенттерін көру
+ 7. Жұмыс жүктемесі бойынша статистика
+ 0. Бағдарламадан шығу
+---------------------------------------------
+ Тапсырма нөмірін таңдаңыз: 
+--- 3. Пациент саны 2-ден жоғары дәрігерлер ---
+[Query Syntax]  табылды: 0
+[Method Syntax] табылды: 0
+  Пациент саны 2-ден жоғары дәрігер жоқ (ең көбі — 2 пациент).
+
+Жалғастыру үшін Enter басыңыз...
+
+=============================================
+ ДӘРІГЕРЛЕРДІҢ ЖҰМЫС ЖҮКТЕМЕСІН ЕСЕПТЕУ
+=============================================
+ 1. Әр дәрігердің қабылдаған пациенттер саны
+ 2. Ең көп пациент қабылдаған дәрігер
+ 3. Пациент саны 2-ден жоғары дәрігерлер
+ 4. Дәрігерлерді жұмыс жүктемесі бойынша сұрыптау
+ 5. Пациент саны N-нен жоғары дәрігерлер
+ 6. Дәрігердің пациенттерін көру
+ 7. Жұмыс жүктемесі бойынша статистика
+ 0. Бағдарламадан шығу
+---------------------------------------------
+ Тапсырма нөмірін таңдаңыз: 
+--- 4. Жұмыс жүктемесі бойынша сұрыптау (кему ретімен) ---
+[Query Syntax]
+  1. Қасымова дәрігер     — 2 пациент
+  2. Серік дәрігер        — 2 пациент
+  3. Ахметов дәрігер      — 1 пациент
+[Method Syntax]
+  1. Қасымова дәрігер     — 2 пациент
+  2. Серік дәрігер        — 2 пациент
+  3. Ахметов дәрігер      — 1 пациент
+
+Жалғастыру үшін Enter басыңыз...
+
+=============================================
+ ДӘРІГЕРЛЕРДІҢ ЖҰМЫС ЖҮКТЕМЕСІН ЕСЕПТЕУ
+=============================================
+ 1. Әр дәрігердің қабылдаған пациенттер саны
+ 2. Ең көп пациент қабылдаған дәрігер
+ 3. Пациент саны 2-ден жоғары дәрігерлер
+ 4. Дәрігерлерді жұмыс жүктемесі бойынша сұрыптау
+ 5. Пациент саны N-нен жоғары дәрігерлер
+ 6. Дәрігердің пациенттерін көру
+ 7. Жұмыс жүктемесі бойынша статистика
+ 0. Бағдарламадан шығу
+---------------------------------------------
+ Тапсырма нөмірін таңдаңыз: 
+N санын енгізіңіз: --- 5. Пациент саны 1-ден жоғары дәрігерлер ---
+[Query Syntax]  табылды: 2
+[Method Syntax] табылды: 2
+  Серік дәрігер — 2 пациент
+  Қасымова дәрігер — 2 пациент
+
+Жалғастыру үшін Enter басыңыз...
+
+=============================================
+ ДӘРІГЕРЛЕРДІҢ ЖҰМЫС ЖҮКТЕМЕСІН ЕСЕПТЕУ
+=============================================
+ 1. Әр дәрігердің қабылдаған пациенттер саны
+ 2. Ең көп пациент қабылдаған дәрігер
+ 3. Пациент саны 2-ден жоғары дәрігерлер
+ 4. Дәрігерлерді жұмыс жүктемесі бойынша сұрыптау
+ 5. Пациент саны N-нен жоғары дәрігерлер
+ 6. Дәрігердің пациенттерін көру
+ 7. Жұмыс жүктемесі бойынша статистика
+ 0. Бағдарламадан шығу
+---------------------------------------------
+ Тапсырма нөмірін таңдаңыз: 
+Дәрігерлер:
+  1. Серік дәрігер
+  2. Қасымова дәрігер
+  3. Ахметов дәрігер
+Дәрігер нөмірін немесе тегін енгізіңіз: --- 6. Қасымова дәрігер: 2 пациент ---
+  Сейітова Айгүл    32 жас  Гипертония    02.12.2026
+  Омаров Данияр     60 жас  Жүрек ауруы   03.12.2026  (стационар)
+
+Жалғастыру үшін Enter басыңыз...
+
+=============================================
+ ДӘРІГЕРЛЕРДІҢ ЖҰМЫС ЖҮКТЕМЕСІН ЕСЕПТЕУ
+=============================================
+ 1. Әр дәрігердің қабылдаған пациенттер саны
+ 2. Ең көп пациент қабылдаған дәрігер
+ 3. Пациент саны 2-ден жоғары дәрігерлер
+ 4. Дәрігерлерді жұмыс жүктемесі бойынша сұрыптау
+ 5. Пациент саны N-нен жоғары дәрігерлер
+ 6. Дәрігердің пациенттерін көру
+ 7. Жұмыс жүктемесі бойынша статистика
+ 0. Бағдарламадан шығу
+---------------------------------------------
+ Тапсырма нөмірін таңдаңыз: 
+--- 7. Жұмыс жүктемесі бойынша статистика ---
+  Барлық пациент:          5
+  Дәрігерлер саны:         3
+  Орташа жүктеме:          1.7 пациент
+  Ең үлкен жүктеме (Max):  2
+  Ең аз жүктеме (Min):     1
+
+  Дәрігер              Пациент  Үлесі  Стационар
+  Қасымова дәрігер           2    40%          1
+  Серік дәрігер              2    40%          2
+  Ахметов дәрігер            1    20%          0
+
+Жалғастыру үшін Enter басыңыз...
+
+=============================================
+ ДӘРІГЕРЛЕРДІҢ ЖҰМЫС ЖҮКТЕМЕСІН ЕСЕПТЕУ
+=============================================
+ 1. Әр дәрігердің қабылдаған пациенттер саны
+ 2. Ең көп пациент қабылдаған дәрігер
+ 3. Пациент саны 2-ден жоғары дәрігерлер
+ 4. Дәрігерлерді жұмыс жүктемесі бойынша сұрыптау
+ 5. Пациент саны N-нен жоғары дәрігерлер
+ 6. Дәрігердің пациенттерін көру
+ 7. Жұмыс жүктемесі бойынша статистика
+ 0. Бағдарламадан шығу
+---------------------------------------------
+ Тапсырма нөмірін таңдаңыз: 
+Қате таңдау! 0–7 аралығындағы санды енгізіңіз.
+
+Жалғастыру үшін Enter басыңыз...
+
+=============================================
+ ДӘРІГЕРЛЕРДІҢ ЖҰМЫС ЖҮКТЕМЕСІН ЕСЕПТЕУ
+=============================================
+ 1. Әр дәрігердің қабылдаған пациенттер саны
+ 2. Ең көп пациент қабылдаған дәрігер
+ 3. Пациент саны 2-ден жоғары дәрігерлер
+ 4. Дәрігерлерді жұмыс жүктемесі бойынша сұрыптау
+ 5. Пациент саны N-нен жоғары дәрігерлер
+ 6. Дәрігердің пациенттерін көру
+ 7. Жұмыс жүктемесі бойынша статистика
+ 0. Бағдарламадан шығу
+---------------------------------------------
+ Тапсырма нөмірін таңдаңыз: 
+Бағдарлама аяқталды. Сау болыңыз!
 </pre>
 <footer>Іске қосу: <code>dotnet run</code> (.NET 8). Деректер оқу мақсатында ойдан алынған.</footer>
 </main>
