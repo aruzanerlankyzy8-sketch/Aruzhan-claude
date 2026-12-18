@@ -50,6 +50,7 @@ public class DoctorWorkloadService
     // ---------------------------------------------------------------
     public int MaxPatientCount()
     {
+        if (!_patients.Any()) return 0;
         return _patients
             .GroupBy(p => p.Doctor)
             .Max(g => g.Count());
@@ -57,6 +58,7 @@ public class DoctorWorkloadService
 
     public List<DoctorLoad> Task2_Method()
     {
+        if (!_patients.Any()) return new List<DoctorLoad>();
         int max = _patients.GroupBy(p => p.Doctor).Max(g => g.Count());
 
         return _patients
@@ -72,6 +74,7 @@ public class DoctorWorkloadService
                      group p by p.Doctor into g
                      select new DoctorLoad { Doctor = g.Key, PatientCount = g.Count() };
 
+        if (!groups.Any()) return new List<DoctorLoad>();
         int max = (from d in groups select d.PatientCount).Max();
 
         var result = from d in groups

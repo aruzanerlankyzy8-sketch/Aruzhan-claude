@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>&#x41F;&#x430;&#x446;&#x438;&#x435;&#x43D;&#x442;&#x442;&#x435;&#x440; — Емхана · LINQ</title>
-    <meta name="claude:search" content="Multi-page website for a C# LINQ practical work on clinic doctors' workload. Shows an ECG-style monitor with key numbers, doctor cards, and four task pages with method and query syntax code beside their results, a threshold filter, a podium ranking and a requirements checklist. Teal and coral medical dashboard look.">
+    <meta name="claude:search" content="Multi-page website for a C# LINQ practical work on clinic doctors workload. Each task page has Run buttons that execute the query and animate the result: console log, doctor cards, crowns, threshold line and podium. Also a patient list and a requirements checklist, in a teal and coral medical dashboard style.">
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;800&family=JetBrains+Mono&display=swap" />
     <link rel="stylesheet" href="css/site.css" />
@@ -45,10 +45,16 @@
     </aside>
     <main>
         <header class="phead">
-    <span class="kicker">Бастапқы деректер жиыны</span>
-    <h1>Пациенттер · 5</h1>
-    <p class="lead">List&lt;Patient&gt; — барлық тапсырма осы деректермен орындалады. Деректер оқу мақсатында ойдан алынған.</p>
+    <span class="num">+</span>
+    <div>
+        <span class="kicker">Пациенттерді тіркеу · List&lt;Patient&gt;</span>
+        <h1>Пациенттер · 5</h1>
+        <p class="lead">Жаңа пациент қосыңыз немесе өшіріңіз — 1–4-тапсырмалардың нәтижесі осы деректер бойынша қайта есептеледі. Деректер оқу мақсатында ойдан алынған.</p>
+    </div>
 </header>
+
+<div class="static-note">Бұл — сайттың HTML нұсқасы. Пациент тіркеу және C# серверінде орындау Visual Studio жобасында (F5) жұмыс істейді; мұнда ▶ Орындау батырмасы сол сұраныстың браузердегі баламасын іске қосады.</div>
+
 <div class="pgrid">
     <article class="pcard" style="--c:#ff6b5b">
         <div class="ptop"><span class="pid">#1</span> <span class="tag hot">Стационар</span> </div>
@@ -58,7 +64,9 @@
             <dt>Диагноз</dt><dd>&#x49A;&#x430;&#x43D;&#x442; &#x434;&#x438;&#x430;&#x431;&#x435;&#x442;&#x456;</dd>
             <dt>Бөлімше</dt><dd>&#x42D;&#x43D;&#x434;&#x43E;&#x43A;&#x440;&#x438;&#x43D;&#x43E;&#x43B;&#x43E;&#x433;&#x438;&#x44F;</dd>
         </dl>
-        <div class="pdoc"><span class="ava">&#x421;</span>&#x421;&#x435;&#x440;&#x456;&#x43A; &#x434;&#x4D9;&#x440;&#x456;&#x433;&#x435;&#x440;</div>
+        <div class="pdoc"><span class="ava">&#x421;</span>&#x421;&#x435;&#x440;&#x456;&#x43A; &#x434;&#x4D9;&#x440;&#x456;&#x433;&#x435;&#x440;
+            <form method="post" class="del server-only" action="/Patients?id=1&amp;handler=Delete"><button type="submit" title="Өшіру" aria-label="Өшіру">✕</button><input name="__RequestVerificationToken" type="hidden" value="CfDJ8GQ7swwhjHRBsc4cbYm9ECgxHajWfEZEP5CPQw2uSLo3je5oFibaPwxs1jYQjxkZyQkqhq3mM4CcQEUAxEfhra_TxtMapHuNYrMlB9zRsX8uF3b3P6S61CAr5Tyf2KuFmHs84eJrOS-Ds-xYiZogHfY" /></form>
+        </div>
     </article>
     <article class="pcard" style="--c:#12b5a6">
         <div class="ptop"><span class="pid">#2</span> <span class="tag">Амбулатория</span> </div>
@@ -68,7 +76,9 @@
             <dt>Диагноз</dt><dd>&#x413;&#x438;&#x43F;&#x435;&#x440;&#x442;&#x43E;&#x43D;&#x438;&#x44F;</dd>
             <dt>Бөлімше</dt><dd>&#x41A;&#x430;&#x440;&#x434;&#x438;&#x43E;&#x43B;&#x43E;&#x433;&#x438;&#x44F;</dd>
         </dl>
-        <div class="pdoc"><span class="ava">&#x49A;</span>&#x49A;&#x430;&#x441;&#x44B;&#x43C;&#x43E;&#x432;&#x430; &#x434;&#x4D9;&#x440;&#x456;&#x433;&#x435;&#x440;</div>
+        <div class="pdoc"><span class="ava">&#x49A;</span>&#x49A;&#x430;&#x441;&#x44B;&#x43C;&#x43E;&#x432;&#x430; &#x434;&#x4D9;&#x440;&#x456;&#x433;&#x435;&#x440;
+            <form method="post" class="del server-only" action="/Patients?id=2&amp;handler=Delete"><button type="submit" title="Өшіру" aria-label="Өшіру">✕</button><input name="__RequestVerificationToken" type="hidden" value="CfDJ8GQ7swwhjHRBsc4cbYm9ECgxHajWfEZEP5CPQw2uSLo3je5oFibaPwxs1jYQjxkZyQkqhq3mM4CcQEUAxEfhra_TxtMapHuNYrMlB9zRsX8uF3b3P6S61CAr5Tyf2KuFmHs84eJrOS-Ds-xYiZogHfY" /></form>
+        </div>
     </article>
     <article class="pcard" style="--c:#12b5a6">
         <div class="ptop"><span class="pid">#3</span> <span class="tag hot">Стационар</span> </div>
@@ -78,7 +88,9 @@
             <dt>Диагноз</dt><dd>&#x416;&#x4AF;&#x440;&#x435;&#x43A; &#x430;&#x443;&#x440;&#x443;&#x44B;</dd>
             <dt>Бөлімше</dt><dd>&#x41A;&#x430;&#x440;&#x434;&#x438;&#x43E;&#x43B;&#x43E;&#x433;&#x438;&#x44F;</dd>
         </dl>
-        <div class="pdoc"><span class="ava">&#x49A;</span>&#x49A;&#x430;&#x441;&#x44B;&#x43C;&#x43E;&#x432;&#x430; &#x434;&#x4D9;&#x440;&#x456;&#x433;&#x435;&#x440;</div>
+        <div class="pdoc"><span class="ava">&#x49A;</span>&#x49A;&#x430;&#x441;&#x44B;&#x43C;&#x43E;&#x432;&#x430; &#x434;&#x4D9;&#x440;&#x456;&#x433;&#x435;&#x440;
+            <form method="post" class="del server-only" action="/Patients?id=3&amp;handler=Delete"><button type="submit" title="Өшіру" aria-label="Өшіру">✕</button><input name="__RequestVerificationToken" type="hidden" value="CfDJ8GQ7swwhjHRBsc4cbYm9ECgxHajWfEZEP5CPQw2uSLo3je5oFibaPwxs1jYQjxkZyQkqhq3mM4CcQEUAxEfhra_TxtMapHuNYrMlB9zRsX8uF3b3P6S61CAr5Tyf2KuFmHs84eJrOS-Ds-xYiZogHfY" /></form>
+        </div>
     </article>
     <article class="pcard" style="--c:#f5a623">
         <div class="ptop"><span class="pid">#4</span> <span class="tag">Амбулатория</span> </div>
@@ -88,7 +100,9 @@
             <dt>Диагноз</dt><dd>&#x413;&#x430;&#x441;&#x442;&#x440;&#x438;&#x442;</dd>
             <dt>Бөлімше</dt><dd>&#x413;&#x430;&#x441;&#x442;&#x440;&#x43E;&#x44D;&#x43D;&#x442;&#x435;&#x440;&#x43E;&#x43B;&#x43E;&#x433;&#x438;&#x44F;</dd>
         </dl>
-        <div class="pdoc"><span class="ava">&#x410;</span>&#x410;&#x445;&#x43C;&#x435;&#x442;&#x43E;&#x432; &#x434;&#x4D9;&#x440;&#x456;&#x433;&#x435;&#x440;</div>
+        <div class="pdoc"><span class="ava">&#x410;</span>&#x410;&#x445;&#x43C;&#x435;&#x442;&#x43E;&#x432; &#x434;&#x4D9;&#x440;&#x456;&#x433;&#x435;&#x440;
+            <form method="post" class="del server-only" action="/Patients?id=4&amp;handler=Delete"><button type="submit" title="Өшіру" aria-label="Өшіру">✕</button><input name="__RequestVerificationToken" type="hidden" value="CfDJ8GQ7swwhjHRBsc4cbYm9ECgxHajWfEZEP5CPQw2uSLo3je5oFibaPwxs1jYQjxkZyQkqhq3mM4CcQEUAxEfhra_TxtMapHuNYrMlB9zRsX8uF3b3P6S61CAr5Tyf2KuFmHs84eJrOS-Ds-xYiZogHfY" /></form>
+        </div>
     </article>
     <article class="pcard" style="--c:#ff6b5b">
         <div class="ptop"><span class="pid">#5</span> <span class="tag hot">Стационар</span> </div>
@@ -98,11 +112,15 @@
             <dt>Диагноз</dt><dd>&#x49A;&#x430;&#x43D;&#x442; &#x434;&#x438;&#x430;&#x431;&#x435;&#x442;&#x456;</dd>
             <dt>Бөлімше</dt><dd>&#x42D;&#x43D;&#x434;&#x43E;&#x43A;&#x440;&#x438;&#x43D;&#x43E;&#x43B;&#x43E;&#x433;&#x438;&#x44F;</dd>
         </dl>
-        <div class="pdoc"><span class="ava">&#x421;</span>&#x421;&#x435;&#x440;&#x456;&#x43A; &#x434;&#x4D9;&#x440;&#x456;&#x433;&#x435;&#x440;</div>
+        <div class="pdoc"><span class="ava">&#x421;</span>&#x421;&#x435;&#x440;&#x456;&#x43A; &#x434;&#x4D9;&#x440;&#x456;&#x433;&#x435;&#x440;
+            <form method="post" class="del server-only" action="/Patients?id=5&amp;handler=Delete"><button type="submit" title="Өшіру" aria-label="Өшіру">✕</button><input name="__RequestVerificationToken" type="hidden" value="CfDJ8GQ7swwhjHRBsc4cbYm9ECgxHajWfEZEP5CPQw2uSLo3je5oFibaPwxs1jYQjxkZyQkqhq3mM4CcQEUAxEfhra_TxtMapHuNYrMlB9zRsX8uF3b3P6S61CAr5Tyf2KuFmHs84eJrOS-Ds-xYiZogHfY" /></form>
+        </div>
     </article>
 </div>
 
         <footer>4-практикалық жұмыс · Дәрігерлердің жұмыс жүктемесін есептеу · Медициналық деректер оқу мақсатында ойдан алынған.</footer>
     </main>
+    <script>window.SEED=[{"name": "Алиев Нұрлан", "doctor": "Серік дәрігер"}, {"name": "Сейітова Айгүл", "doctor": "Қасымова дәрігер"}, {"name": "Омаров Данияр", "doctor": "Қасымова дәрігер"}, {"name": "Мұратова Әлия", "doctor": "Ахметов дәрігер"}, {"name": "Беков Арман", "doctor": "Серік дәрігер"}];</script>
+    <script src="js/site.js"></script>
 </body>
 </html>

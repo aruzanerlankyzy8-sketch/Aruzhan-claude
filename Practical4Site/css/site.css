@@ -113,8 +113,8 @@ footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--rule);font-si
 
 /* 3-тапсырма */
 .dial{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:20px;font-weight:800}
-.dial button,.dial .dbtn{display:inline-grid;place-items:center;text-decoration:none;min-height:44px;min-width:64px;border-radius:14px;border:2px solid var(--rule);background:var(--card);font:700 15px var(--mono);color:var(--ink);cursor:pointer}
-.dial button.on,.dial .dbtn.on{background:var(--coral);border-color:var(--coral);color:#fff}
+.dial button{transition:.15s;min-height:44px;min-width:64px;border-radius:14px;border:2px solid var(--rule);background:var(--card);font:700 15px var(--mono);color:var(--ink);cursor:pointer}
+.dial button.on{background:var(--coral);border-color:var(--coral);color:#fff}
 .dial button:focus-visible,.copy:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 
 /* 4-тапсырма подиум */
@@ -160,3 +160,40 @@ dt{opacity:.6}dd{margin:0;font-weight:700}
 }
 @media(max-width:560px){.phead{flex-direction:column}.num{width:64px;height:64px;font-size:30px}.podium{height:280px}.v b{font-size:34px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* --- сайтта орындау --- */
+.runbar{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:0 0 20px}
+.hint{font-size:14px;opacity:.75;max-width:60ch}
+.go{min-height:44px;padding:0 18px;border:0;border-radius:14px;background:var(--coral);color:#fff;font:800 15px Manrope,sans-serif;cursor:pointer;box-shadow:0 10px 24px -12px var(--coral);transition:transform .15s}
+.go:hover{transform:translateY(-2px)}.go:disabled{opacity:.6;cursor:wait;transform:none}
+.go.big{min-height:54px;padding:0 26px;font-size:17px;border-radius:18px}
+.go:focus-visible,.ghost:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.ghost{min-height:44px;padding:0 16px;border-radius:14px;border:2px solid var(--rule);background:var(--card);color:var(--ink);font:700 14px Manrope;cursor:pointer}
+.lanehead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.lanehead h2{margin:0}
+.console{margin-top:12px;background:#020f12;color:#9fe7cf;border-radius:12px;padding:12px 14px;font:12.5px/1.6 var(--mono);font-variant-ligatures:none;height:200px;overflow:auto;border:1px solid #12393f}
+.console .cmd{color:#fff}.console .dim{color:#5f8d87}.console .op{color:var(--sun)}.console .ok{color:var(--mint);font-weight:700}
+.lane.running .term{box-shadow:0 0 0 3px var(--sun)}
+.lane.done .term{box-shadow:0 0 0 3px var(--mint)}
+.wait{display:grid;place-items:center;gap:6px;text-align:center;padding:36px 16px;border:2px dashed var(--rule);border-radius:16px;color:#5b7c79;font-weight:700}
+.wait.small{padding:16px}
+.heart{font-size:34px;color:var(--coral);animation:beat 1s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}20%{transform:scale(1.25)}40%{transform:scale(.95)}}
+.stage{margin-bottom:20px}
+.visual .docs{margin:0}
+.pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1) both;animation-delay:var(--d,0ms)}
+@keyframes pop{from{opacity:0;transform:scale(.85)}}
+.answer.flash{animation:flash 1s}
+@keyframes flash{0%{box-shadow:0 0 0 0 var(--mint)}100%{box-shadow:0 0 0 18px transparent}}
+.toast{background:var(--mint);color:var(--deep);font-weight:800;padding:12px 18px;border-radius:14px;margin-bottom:18px}
+.reg{background:var(--card);border-radius:22px;padding:20px;margin-bottom:24px;box-shadow:0 12px 30px -20px #0d2b3055}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px 16px}
+.fgrid label{display:grid;gap:4px;font-weight:700;font-size:14px}
+.fgrid input,.fgrid select{font:16px Manrope,sans-serif;min-height:44px;padding:8px 12px;border:2px solid var(--rule);border-radius:12px;background:#f8fcfb;color:var(--ink)}
+.fgrid input:focus,.fgrid select:focus{outline:none;border-color:var(--teal)}
+.fgrid .chk{display:flex;align-items:center;gap:10px;align-self:end;min-height:44px}
+.fgrid .chk input{min-height:auto;width:22px;height:22px}
+.err{color:#c23a2b;font-size:13px;font-weight:600}
+.factions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.del{margin-left:auto}.del button{width:36px;height:36px;border-radius:50%;border:0;background:#ffe3df;color:#c23a2b;font-weight:800;cursor:pointer}
+.static-note{background:#fff4d9;border-radius:14px;padding:12px 16px;margin-bottom:18px;font-weight:600}

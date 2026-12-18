@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>4-&#x442;&#x430;&#x43F;&#x441;&#x44B;&#x440;&#x43C;&#x430; — Емхана · LINQ</title>
-    <meta name="claude:search" content="Multi-page website for a C# LINQ practical work on clinic doctors' workload. Shows an ECG-style monitor with key numbers, doctor cards, and four task pages with method and query syntax code beside their results, a threshold filter, a podium ranking and a requirements checklist. Teal and coral medical dashboard look.">
+    <meta name="claude:search" content="Multi-page website for a C# LINQ practical work on clinic doctors workload. Each task page has Run buttons that execute the query and animate the result: console log, doctor cards, crowns, threshold line and podium. Also a patient list and a requirements checklist, in a teal and coral medical dashboard style.">
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;800&family=JetBrains+Mono&display=swap" />
     <link rel="stylesheet" href="css/site.css" />
@@ -52,95 +52,52 @@
         <p class="lead">Пациент саны бойынша кему ретімен сұрыпталады; саны тең болса — аты бойынша.</p>
     </div>
 </header>
-<div class="podium">
-    <div class="step r2" style="--c:#ff6b5b;--h:75%">
-        <span class="ava big">&#x421;</span>
-        <b>&#x421;&#x435;&#x440;&#x456;&#x43A;</b>
-        <div class="block"><span>2</span><small>2 пациент</small></div>
-    </div>
-    <div class="step r1" style="--c:#12b5a6;--h:95%">
-        <span class="ava big">&#x49A;</span>
-        <b>&#x49A;&#x430;&#x441;&#x44B;&#x43C;&#x43E;&#x432;&#x430;</b>
-        <div class="block"><span>1</span><small>2 пациент</small></div>
-    </div>
-    <div class="step r3" style="--c:#f5a623;--h:50%">
-        <span class="ava big">&#x410;</span>
-        <b>&#x410;&#x445;&#x43C;&#x435;&#x442;&#x43E;&#x432;</b>
-        <div class="block"><span>3</span><small>1 пациент</small></div>
-    </div>
+<div id="task" data-task="4"></div>
+<div class="runbar">
+    <button type="button" class="go big" data-run-all>▶ Тапсырманы орындау</button>
+    <span class="hint">Батырманы басыңыз — LINQ сұранысы орындалып, нәтиже осы жерде көрсетіледі.</span>
 </div>
+
+<section class="lane wide stage" id="stage">
+    <h2>&#x420;&#x435;&#x439;&#x442;&#x438;&#x43D;&#x433; &#x43F;&#x43E;&#x434;&#x438;&#x443;&#x43C;&#x44B;</h2>
+    <div id="visual" class="visual"><div class="wait"><span class="heart">♥</span>Нәтиже әлі жоқ. «▶ Тапсырманы орындау» батырмасын басыңыз.</div></div>
+</section>
+
 <div class="duo">
-    <section class="lane"><h2>Method Syntax</h2><div class="term">
-    <div class="tbar"><i></i><i></i><i></i><span>DoctorWorkloadService.Task4_Method()</span>
-        <button type="button" class="copy" onclick="navigator.clipboard?.writeText(this.closest('.term').querySelector('code').innerText);this.textContent='Көшірілді ✓'">Көшіру</button>
+        <section class="lane" data-lane="method">
+            <div class="lanehead"><h2>Method Syntax</h2><button type="button" class="go" data-run="method">▶ Орындау</button></div>
+            <div class="term">
+    <div class="tbar"><i></i><i></i><i></i><span>Method Syntax</span>
+        <button type="button" class="copy">Көшіру</button>
     </div>
     <pre><code>var result = patients&#xA;    .GroupBy(p =&gt; p.Doctor)&#xA;    .Select(g =&gt; new DoctorLoad&#xA;    {&#xA;        Doctor = g.Key,&#xA;        PatientCount = g.Count(),&#xA;        Patients = g.Select(p =&gt; p.FullName).ToList()&#xA;    })&#xA;    .OrderByDescending(d =&gt; d.PatientCount)&#xA;    .ThenBy(d =&gt; d.Doctor)&#xA;    .ToList();</code></pre>
 </div>
-<h3>Нәтиже</h3>    <div class="bars ">
-            <div class="brow " style="--c:#12b5a6;--d:0ms">
-                <span class="ava">&#x49A;</span>
-                <div class="bmain">
-                    <div class="bname"><b>&#x49A;&#x430;&#x441;&#x44B;&#x43C;&#x43E;&#x432;&#x430; &#x434;&#x4D9;&#x440;&#x456;&#x433;&#x435;&#x440;</b><span>2 пациент</span></div>
-                    <div class="btrack"><i style="width:100%"></i></div>
-                        <div class="chips"> <em>&#x421;&#x435;&#x439;&#x456;&#x442;&#x43E;&#x432;&#x430; &#x410;&#x439;&#x433;&#x4AF;&#x43B;</em>  <em>&#x41E;&#x43C;&#x430;&#x440;&#x43E;&#x432; &#x414;&#x430;&#x43D;&#x438;&#x44F;&#x440;</em> </div>
-                </div>
-            </div>
-            <div class="brow " style="--c:#ff6b5b;--d:120ms">
-                <span class="ava">&#x421;</span>
-                <div class="bmain">
-                    <div class="bname"><b>&#x421;&#x435;&#x440;&#x456;&#x43A; &#x434;&#x4D9;&#x440;&#x456;&#x433;&#x435;&#x440;</b><span>2 пациент</span></div>
-                    <div class="btrack"><i style="width:100%"></i></div>
-                        <div class="chips"> <em>&#x410;&#x43B;&#x438;&#x435;&#x432; &#x41D;&#x4B1;&#x440;&#x43B;&#x430;&#x43D;</em>  <em>&#x411;&#x435;&#x43A;&#x43E;&#x432; &#x410;&#x440;&#x43C;&#x430;&#x43D;</em> </div>
-                </div>
-            </div>
-            <div class="brow " style="--c:#f5a623;--d:240ms">
-                <span class="ava">&#x410;</span>
-                <div class="bmain">
-                    <div class="bname"><b>&#x410;&#x445;&#x43C;&#x435;&#x442;&#x43E;&#x432; &#x434;&#x4D9;&#x440;&#x456;&#x433;&#x435;&#x440;</b><span>1 пациент</span></div>
-                    <div class="btrack"><i style="width:50%"></i></div>
-                        <div class="chips"> <em>&#x41C;&#x4B1;&#x440;&#x430;&#x442;&#x43E;&#x432;&#x430; &#x4D8;&#x43B;&#x438;&#x44F;</em> </div>
-                </div>
-            </div>
-    </div>
-</section>
-    <section class="lane"><h2>Query Syntax</h2><div class="term">
-    <div class="tbar"><i></i><i></i><i></i><span>DoctorWorkloadService.Task4_Query()</span>
-        <button type="button" class="copy" onclick="navigator.clipboard?.writeText(this.closest('.term').querySelector('code').innerText);this.textContent='Көшірілді ✓'">Көшіру</button>
+
+            <div class="console" aria-live="polite"><div class="ln dim">$ күтуде…</div></div>
+            <h3>Нәтиже</h3>
+            <div class="out"><div class="wait small">Әлі орындалған жоқ</div></div>
+        </section>
+        <section class="lane" data-lane="query">
+            <div class="lanehead"><h2>Query Syntax</h2><button type="button" class="go" data-run="query">▶ Орындау</button></div>
+            <div class="term">
+    <div class="tbar"><i></i><i></i><i></i><span>Query Syntax</span>
+        <button type="button" class="copy">Көшіру</button>
     </div>
     <pre><code>var result = from p in patients&#xA;             group p by p.Doctor into g&#xA;             orderby g.Count() descending, g.Key&#xA;             select new DoctorLoad&#xA;             {&#xA;                 Doctor = g.Key,&#xA;                 PatientCount = g.Count(),&#xA;                 Patients = (from x in g&#xA;                             select x.FullName).ToList()&#xA;             };</code></pre>
 </div>
-<h3>Нәтиже</h3>    <div class="bars ">
-            <div class="brow " style="--c:#12b5a6;--d:0ms">
-                <span class="ava">&#x49A;</span>
-                <div class="bmain">
-                    <div class="bname"><b>&#x49A;&#x430;&#x441;&#x44B;&#x43C;&#x43E;&#x432;&#x430; &#x434;&#x4D9;&#x440;&#x456;&#x433;&#x435;&#x440;</b><span>2 пациент</span></div>
-                    <div class="btrack"><i style="width:100%"></i></div>
-                        <div class="chips"> <em>&#x421;&#x435;&#x439;&#x456;&#x442;&#x43E;&#x432;&#x430; &#x410;&#x439;&#x433;&#x4AF;&#x43B;</em>  <em>&#x41E;&#x43C;&#x430;&#x440;&#x43E;&#x432; &#x414;&#x430;&#x43D;&#x438;&#x44F;&#x440;</em> </div>
-                </div>
-            </div>
-            <div class="brow " style="--c:#ff6b5b;--d:120ms">
-                <span class="ava">&#x421;</span>
-                <div class="bmain">
-                    <div class="bname"><b>&#x421;&#x435;&#x440;&#x456;&#x43A; &#x434;&#x4D9;&#x440;&#x456;&#x433;&#x435;&#x440;</b><span>2 пациент</span></div>
-                    <div class="btrack"><i style="width:100%"></i></div>
-                        <div class="chips"> <em>&#x410;&#x43B;&#x438;&#x435;&#x432; &#x41D;&#x4B1;&#x440;&#x43B;&#x430;&#x43D;</em>  <em>&#x411;&#x435;&#x43A;&#x43E;&#x432; &#x410;&#x440;&#x43C;&#x430;&#x43D;</em> </div>
-                </div>
-            </div>
-            <div class="brow " style="--c:#f5a623;--d:240ms">
-                <span class="ava">&#x410;</span>
-                <div class="bmain">
-                    <div class="bname"><b>&#x410;&#x445;&#x43C;&#x435;&#x442;&#x43E;&#x432; &#x434;&#x4D9;&#x440;&#x456;&#x433;&#x435;&#x440;</b><span>1 пациент</span></div>
-                    <div class="btrack"><i style="width:50%"></i></div>
-                        <div class="chips"> <em>&#x41C;&#x4B1;&#x440;&#x430;&#x442;&#x43E;&#x432;&#x430; &#x4D8;&#x43B;&#x438;&#x44F;</em> </div>
-                </div>
-            </div>
-    </div>
-</section>
+
+            <div class="console" aria-live="polite"><div class="ln dim">$ күтуде…</div></div>
+            <h3>Нәтиже</h3>
+            <div class="out"><div class="wait small">Әлі орындалған жоқ</div></div>
+        </section>
 </div>
-<div class="answer"><span>Жауап</span>1. &#x49A;&#x430;&#x441;&#x44B;&#x43C;&#x43E;&#x432;&#x430; &#x434;&#x4D9;&#x440;&#x456;&#x433;&#x435;&#x440; (2) &#x2192; 2. &#x421;&#x435;&#x440;&#x456;&#x43A; &#x434;&#x4D9;&#x440;&#x456;&#x433;&#x435;&#x440; (2) &#x2192; 3. &#x410;&#x445;&#x43C;&#x435;&#x442;&#x43E;&#x432; &#x434;&#x4D9;&#x440;&#x456;&#x433;&#x435;&#x440; (1)</div>
+<div class="answer" id="answer" hidden><span>Жауап</span><b id="answerText"></b></div>
+
 <a class="next" href="requirements.html">Келесі: талаптар →</a>
 
         <footer>4-практикалық жұмыс · Дәрігерлердің жұмыс жүктемесін есептеу · Медициналық деректер оқу мақсатында ойдан алынған.</footer>
     </main>
+    <script>window.SEED=[{"name": "Алиев Нұрлан", "doctor": "Серік дәрігер"}, {"name": "Сейітова Айгүл", "doctor": "Қасымова дәрігер"}, {"name": "Омаров Данияр", "doctor": "Қасымова дәрігер"}, {"name": "Мұратова Әлия", "doctor": "Ахметов дәрігер"}, {"name": "Беков Арман", "doctor": "Серік дәрігер"}];</script>
+    <script src="js/site.js"></script>
 </body>
 </html>

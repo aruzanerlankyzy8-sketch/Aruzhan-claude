@@ -1,0 +1,24 @@
+@model RunnerVm
+<div class="runbar">
+    <button type="button" class="go big" data-run-all>▶ Тапсырманы орындау</button>
+    <span class="hint">Батырманы басыңыз — C# LINQ сұранысы серверде орындалып, нәтиже осы жерде көрсетіледі.</span>
+</div>
+
+<section class="lane wide stage" id="stage">
+    <h2>@Model.VisualTitle</h2>
+    <div id="visual" class="visual"><div class="wait"><span class="heart">♥</span>Нәтиже әлі жоқ. «▶ Тапсырманы орындау» батырмасын басыңыз.</div></div>
+</section>
+
+<div class="duo">
+    @foreach (var (key, title, code) in new[] { ("method", "Method Syntax", Model.MethodCode), ("query", "Query Syntax", Model.QueryCode) })
+    {
+        <section class="lane" data-lane="@key">
+            <div class="lanehead"><h2>@title</h2><button type="button" class="go" data-run="@key">▶ Орындау</button></div>
+            <partial name="_Code" model='(title, code)' />
+            <div class="console" aria-live="polite"><div class="ln dim">$ күтуде…</div></div>
+            <h3>Нәтиже</h3>
+            <div class="out"><div class="wait small">Әлі орындалған жоқ</div></div>
+        </section>
+    }
+</div>
+<div class="answer" id="answer" hidden><span>Жауап</span><b id="answerText"></b></div>

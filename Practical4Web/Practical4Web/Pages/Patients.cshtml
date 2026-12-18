@@ -1,15 +1,41 @@
 @page
+@model PatientsModel
 @{
     ViewData["Title"] = "Пациенттер";
-    var patients = PatientData.Patients.OrderBy(p => p.Id).ToList();
+    var msg = TempData["msg"] as string;
 }
 <header class="phead">
-    <span class="kicker">Бастапқы деректер жиыны</span>
-    <h1>Пациенттер · @patients.Count()</h1>
-    <p class="lead">List&lt;Patient&gt; — барлық тапсырма осы деректермен орындалады. Деректер оқу мақсатында ойдан алынған.</p>
+    <span class="num">+</span>
+    <div>
+        <span class="kicker">Пациенттерді тіркеу · List&lt;Patient&gt;</span>
+        <h1>Пациенттер · @Model.Patients.Count()</h1>
+        <p class="lead">Жаңа пациент қосыңыз немесе өшіріңіз — 1–4-тапсырмалардың нәтижесі осы деректер бойынша қайта есептеледі. Деректер оқу мақсатында ойдан алынған.</p>
+    </div>
 </header>
+@if (msg != null) { <div class="toast">@msg</div> }
+
+<form method="post" asp-page-handler="Add" class="reg server-only">
+    <h2>Жаңа пациентті тіркеу</h2>
+    <div class="fgrid">
+        <label>Аты-жөні<input asp-for="FullName" placeholder="Мысалы: Нұрланова Дана" /><span asp-validation-for="FullName" class="err"></span></label>
+        <label>Жасы<input asp-for="Age" type="number" min="0" max="120" /><span asp-validation-for="Age" class="err"></span></label>
+        <label>Жынысы<select asp-for="Gender"><option>Ер</option><option>Әйел</option></select></label>
+        <label>Диагнозы<input asp-for="Diagnosis" placeholder="Гипертония" /><span asp-validation-for="Diagnosis" class="err"></span></label>
+        <label>Бөлімше<input asp-for="Department" list="deps" placeholder="Кардиология" /><span asp-validation-for="Department" class="err"></span></label>
+        <label>Дәрігер<input asp-for="Doctor" list="docs" placeholder="Тізімнен таңдаңыз немесе жаңасын жазыңыз" /><span asp-validation-for="Doctor" class="err"></span></label>
+        <label>Келген күні<input asp-for="VisitDate" type="date" /></label>
+        <label class="chk"><input asp-for="IsHospitalized" /> Ауруханаға жатқызылды</label>
+    </div>
+    <datalist id="docs">@foreach (var d in Model.Doctors) { <option value="@d"></option> }</datalist>
+    <datalist id="deps"><option value="Кардиология"></option><option value="Эндокринология"></option><option value="Гастроэнтерология"></option><option value="Неврология"></option></datalist>
+    <div class="factions">
+        <button type="submit" class="go">＋ Тіркеу</button>
+        <button type="submit" formnovalidate asp-page-handler="Reset" class="ghost">↺ Бастапқы деректерге қайтару</button>
+    </div>
+</form>
+
 <div class="pgrid">
-@foreach (var p in patients)
+@foreach (var p in Model.Patients)
 {
     <article class="pcard" style="--c:@Ui.Color(p.Doctor)">
         <div class="ptop"><span class="pid">#@p.Id</span>@if (p.IsHospitalized) { <span class="tag hot">Стационар</span> } else { <span class="tag">Амбулатория</span> }</div>
@@ -19,7 +45,9 @@
             <dt>Диагноз</dt><dd>@p.Diagnosis</dd>
             <dt>Бөлімше</dt><dd>@p.Department</dd>
         </dl>
-        <div class="pdoc"><span class="ava">@Ui.Initial(p.Doctor)</span>@p.Doctor</div>
+        <div class="pdoc"><span class="ava">@Ui.Initial(p.Doctor)</span>@p.Doctor
+            <form method="post" asp-page-handler="Delete" asp-route-id="@p.Id" class="del server-only"><button type="submit" title="Өшіру" aria-label="Өшіру">✕</button></form>
+        </div>
     </article>
 }
 </div>

@@ -1,62 +1,41 @@
 @page
-@inject DoctorWorkloadService Service
 @{
     ViewData["Title"] = "3-тапсырма";
     int min = 2;
     if (int.TryParse(Request.Query["min"], out var m) && m >= 0 && m <= 10) min = m;
-    var method = Service.Task3_Method(min);
-    var query = Service.Task3_Query(min);
-    var all = Service.Task4_Method();
-    int scale = Math.Max(Service.MaxPatientCount(), min + 1);
-    var mCode = $@"var result = patients
+    var mCode = @"var result = patients
     .GroupBy(p => p.Doctor)
-    .Where(g => g.Count() > {min})
+    .Where(g => g.Count() > __MIN__)
     .Select(g => new DoctorLoad
-    {{
+    {
         Doctor = g.Key,
         PatientCount = g.Count()
-    }})
+    })
     .ToList();";
-    var qCode = $@"var result = from p in patients
+    var qCode = @"var result = from p in patients
              group p by p.Doctor into g
-             where g.Count() > {min}
+             where g.Count() > __MIN__
              select new DoctorLoad
-             {{
+             {
                  Doctor = g.Key,
                  PatientCount = g.Count()
-             }};";
+             };";
 }
 <header class="phead">
     <span class="num">3</span>
     <div>
         <span class="kicker">Where() · Count()</span>
-        <h1>Пациент саны @min-ден жоғары дәрігерлер</h1>
+        <h1>Пациент саны <span id="minLabel">@min</span>-ден жоғары дәрігерлер</h1>
         <p class="lead">Қызыл сызық — шек. Одан оңға шыққан дәрігерлер ғана нәтижеге кіреді. Тапсырмадағы шек — 2.</p>
     </div>
 </header>
-<form method="get" class="dial">
+<div id="task" data-task="3" data-min="@min"></div>
+<div class="dial">
     <span>Шек:</span>
     @for (int i = 0; i <= 3; i++)
     {
-        <button type="submit" name="min" value="@i" class="@(i == min ? "on" : "")">&gt; @i</button>
+        <button type="button" data-min="@i" class="@(i == min ? "on" : "")">&gt; @i</button>
     }
-</form>
-<section class="lane wide">
-    <h2>Барлық дәрігерлер және шек сызығы</h2>
-    <partial name="_Bars" model="new BarsVm { Items = all, Scale = scale, Threshold = min }" />
-</section>
-<div class="duo">
-    <section class="lane"><h2>Method Syntax</h2><partial name="_Code" model='("DoctorWorkloadService.Task3_Method(" + min + ")", mCode)' /><h3>Нәтиже</h3><partial name="_Bars" model="new BarsVm { Items = method, Scale = scale }" /></section>
-    <section class="lane"><h2>Query Syntax</h2><partial name="_Code" model='("DoctorWorkloadService.Task3_Query(" + min + ")", qCode)' /><h3>Нәтиже</h3><partial name="_Bars" model="new BarsVm { Items = query, Scale = scale }" /></section>
 </div>
-<div class="answer"><span>Жауап</span>
-@if (method.Count == 0)
-{
-    @:Пациент саны @min-ден көп дәрігер жоқ — ең көп жүктеме @Service.MaxPatientCount() пациент.
-}
-else
-{
-    @string.Join(" · ", method.Select(d => $"{d.Doctor} — {d.PatientCount}"))
-}
-</div>
+<partial name="_Runner" model='new RunnerVm { Task = 3, MethodCode = mCode, QueryCode = qCode, VisualTitle = "Барлық дәрігерлер және шек сызығы" }' />
 <a class="next" asp-page="/Task4">Келесі: 4-тапсырма →</a>

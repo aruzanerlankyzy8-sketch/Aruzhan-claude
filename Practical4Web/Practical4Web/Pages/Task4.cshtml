@@ -1,12 +1,6 @@
 @page
-@inject DoctorWorkloadService Service
 @{
     ViewData["Title"] = "4-тапсырма";
-    var method = Service.Task4_Method();
-    var query = Service.Task4_Query();
-    int scale = Service.MaxPatientCount();
-    // Подиум реті: 2-орын, 1-орын, 3-орын
-    var podium = new[] { 1, 0, 2 }.Where(i => i < method.Count).Select(i => (Rank: i + 1, D: method[i])).ToList();
     var mCode = @"var result = patients
     .GroupBy(p => p.Doctor)
     .Select(g => new DoctorLoad
@@ -37,19 +31,6 @@
         <p class="lead">Пациент саны бойынша кему ретімен сұрыпталады; саны тең болса — аты бойынша.</p>
     </div>
 </header>
-<div class="podium">
-@foreach (var (rank, d) in podium)
-{
-    <div class="step r@(rank)" style="--c:@Ui.Color(d.Doctor);--h:@(25 + d.PatientCount * 50 / scale + (rank == 1 ? 20 : 0))%">
-        <span class="ava big">@Ui.Initial(d.Doctor)</span>
-        <b>@Ui.Short(d.Doctor)</b>
-        <div class="block"><span>@rank</span><small>@d.PatientCount пациент</small></div>
-    </div>
-}
-</div>
-<div class="duo">
-    <section class="lane"><h2>Method Syntax</h2><partial name="_Code" model='("DoctorWorkloadService.Task4_Method()", mCode)' /><h3>Нәтиже</h3><partial name="_Bars" model="new BarsVm { Items = method, Scale = scale }" /></section>
-    <section class="lane"><h2>Query Syntax</h2><partial name="_Code" model='("DoctorWorkloadService.Task4_Query()", qCode)' /><h3>Нәтиже</h3><partial name="_Bars" model="new BarsVm { Items = query, Scale = scale }" /></section>
-</div>
-<div class="answer"><span>Жауап</span>@string.Join(" → ", method.Select((d, i) => $"{i + 1}. {d.Doctor} ({d.PatientCount})"))</div>
+<div id="task" data-task="4"></div>
+<partial name="_Runner" model='new RunnerVm { Task = 4, MethodCode = mCode, QueryCode = qCode, VisualTitle = "Рейтинг подиумы" }' />
 <a class="next" asp-page="/Requirements">Келесі: талаптар →</a>

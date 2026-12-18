@@ -22,6 +22,7 @@ public class IndexModel : PageModel
         Max = _service.MaxPatientCount();                // Max
         TopDoctors = _service.Task2_Method();
         TotalPatients = PatientData.Patients.Count();    // Count
+        if (Max == 0) Max = 1;
         Over2 = _service.Task3_Method(2).Count;
     }
 }

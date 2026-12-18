@@ -1,7 +1,10 @@
 @model (string Title, string Code)
+@{
+    var parts = Model.Code.Split("__MIN__");
+}
 <div class="term">
     <div class="tbar"><i></i><i></i><i></i><span>@Model.Title</span>
-        <button type="button" class="copy" onclick="navigator.clipboard?.writeText(this.closest('.term').querySelector('code').innerText);this.textContent='Көшірілді ✓'">Көшіру</button>
+        <button type="button" class="copy">Көшіру</button>
     </div>
-    <pre><code>@Model.Code</code></pre>
+    <pre><code>@for (int i = 0; i < parts.Length; i++){@parts[i]if (i < parts.Length - 1){<span class="minv">2</span>}}</code></pre>
 </div>

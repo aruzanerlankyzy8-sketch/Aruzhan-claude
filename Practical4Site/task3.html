@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>3-&#x442;&#x430;&#x43F;&#x441;&#x44B;&#x440;&#x43C;&#x430; — Емхана · LINQ</title>
-    <meta name="claude:search" content="Multi-page website for a C# LINQ practical work on clinic doctors' workload. Shows an ECG-style monitor with key numbers, doctor cards, and four task pages with method and query syntax code beside their results, a threshold filter, a podium ranking and a requirements checklist. Teal and coral medical dashboard look.">
+    <meta name="claude:search" content="Multi-page website for a C# LINQ practical work on clinic doctors workload. Each task page has Run buttons that execute the query and animate the result: console log, doctor cards, crowns, threshold line and podium. Also a patient list and a requirements checklist, in a teal and coral medical dashboard style.">
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;800&family=JetBrains+Mono&display=swap" />
     <link rel="stylesheet" href="css/site.css" />
@@ -48,78 +48,63 @@
     <span class="num">3</span>
     <div>
         <span class="kicker">Where() · Count()</span>
-        <h1>Пациент саны 2-ден жоғары дәрігерлер</h1>
+        <h1>Пациент саны <span id="minLabel">2</span>-ден жоғары дәрігерлер</h1>
         <p class="lead">Қызыл сызық — шек. Одан оңға шыққан дәрігерлер ғана нәтижеге кіреді. Тапсырмадағы шек — 2.</p>
     </div>
 </header>
+<div id="task" data-task="3" data-min="2"></div>
 <div class="dial">
     <span>Шек:</span>
-        <a class="dbtn " href="task3-0.html">&gt; 0</a>
-        <a class="dbtn " href="task3-1.html">&gt; 1</a>
-        <a class="dbtn on" href="task3.html">&gt; 2</a>
-        <a class="dbtn " href="task3-3.html">&gt; 3</a>
+        <button type="button" data-min="0" class="">&gt; 0</button>
+        <button type="button" data-min="1" class="">&gt; 1</button>
+        <button type="button" data-min="2" class="on">&gt; 2</button>
+        <button type="button" data-min="3" class="">&gt; 3</button>
 </div>
-<section class="lane wide">
-    <h2>Барлық дәрігерлер және шек сызығы</h2>
-        <div class="bars has-th">
-            <div class="th" style="left:calc(50px + (100% - 50px) * 0.6667)"><span>шек: 2</span></div>
-            <div class="brow dim" style="--c:#12b5a6;--d:0ms">
-                <span class="ava">&#x49A;</span>
-                <div class="bmain">
-                    <div class="bname"><b>&#x49A;&#x430;&#x441;&#x44B;&#x43C;&#x43E;&#x432;&#x430; &#x434;&#x4D9;&#x440;&#x456;&#x433;&#x435;&#x440;</b><span>2 пациент</span></div>
-                    <div class="btrack"><i style="width:66%"></i></div>
-                        <div class="chips"> <em>&#x421;&#x435;&#x439;&#x456;&#x442;&#x43E;&#x432;&#x430; &#x410;&#x439;&#x433;&#x4AF;&#x43B;</em>  <em>&#x41E;&#x43C;&#x430;&#x440;&#x43E;&#x432; &#x414;&#x430;&#x43D;&#x438;&#x44F;&#x440;</em> </div>
-                </div>
-            </div>
-            <div class="brow dim" style="--c:#ff6b5b;--d:120ms">
-                <span class="ava">&#x421;</span>
-                <div class="bmain">
-                    <div class="bname"><b>&#x421;&#x435;&#x440;&#x456;&#x43A; &#x434;&#x4D9;&#x440;&#x456;&#x433;&#x435;&#x440;</b><span>2 пациент</span></div>
-                    <div class="btrack"><i style="width:66%"></i></div>
-                        <div class="chips"> <em>&#x410;&#x43B;&#x438;&#x435;&#x432; &#x41D;&#x4B1;&#x440;&#x43B;&#x430;&#x43D;</em>  <em>&#x411;&#x435;&#x43A;&#x43E;&#x432; &#x410;&#x440;&#x43C;&#x430;&#x43D;</em> </div>
-                </div>
-            </div>
-            <div class="brow dim" style="--c:#f5a623;--d:240ms">
-                <span class="ava">&#x410;</span>
-                <div class="bmain">
-                    <div class="bname"><b>&#x410;&#x445;&#x43C;&#x435;&#x442;&#x43E;&#x432; &#x434;&#x4D9;&#x440;&#x456;&#x433;&#x435;&#x440;</b><span>1 пациент</span></div>
-                    <div class="btrack"><i style="width:33%"></i></div>
-                        <div class="chips"> <em>&#x41C;&#x4B1;&#x440;&#x430;&#x442;&#x43E;&#x432;&#x430; &#x4D8;&#x43B;&#x438;&#x44F;</em> </div>
-                </div>
-            </div>
-    </div>
+<div class="runbar">
+    <button type="button" class="go big" data-run-all>▶ Тапсырманы орындау</button>
+    <span class="hint">Батырманы басыңыз — LINQ сұранысы орындалып, нәтиже осы жерде көрсетіледі.</span>
+</div>
 
+<section class="lane wide stage" id="stage">
+    <h2>&#x411;&#x430;&#x440;&#x43B;&#x44B;&#x49B; &#x434;&#x4D9;&#x440;&#x456;&#x433;&#x435;&#x440;&#x43B;&#x435;&#x440; &#x436;&#x4D9;&#x43D;&#x435; &#x448;&#x435;&#x43A; &#x441;&#x44B;&#x437;&#x44B;&#x493;&#x44B;</h2>
+    <div id="visual" class="visual"><div class="wait"><span class="heart">♥</span>Нәтиже әлі жоқ. «▶ Тапсырманы орындау» батырмасын басыңыз.</div></div>
 </section>
+
 <div class="duo">
-    <section class="lane"><h2>Method Syntax</h2><div class="term">
-    <div class="tbar"><i></i><i></i><i></i><span>DoctorWorkloadService.Task3_Method(2)</span>
-        <button type="button" class="copy" onclick="navigator.clipboard?.writeText(this.closest('.term').querySelector('code').innerText);this.textContent='Көшірілді ✓'">Көшіру</button>
+        <section class="lane" data-lane="method">
+            <div class="lanehead"><h2>Method Syntax</h2><button type="button" class="go" data-run="method">▶ Орындау</button></div>
+            <div class="term">
+    <div class="tbar"><i></i><i></i><i></i><span>Method Syntax</span>
+        <button type="button" class="copy">Көшіру</button>
     </div>
-    <pre><code>var result = patients&#xA;    .GroupBy(p =&gt; p.Doctor)&#xA;    .Where(g =&gt; g.Count() &gt; 2)&#xA;    .Select(g =&gt; new DoctorLoad&#xA;    {&#xA;        Doctor = g.Key,&#xA;        PatientCount = g.Count()&#xA;    })&#xA;    .ToList();</code></pre>
+    <pre><code>var result = patients&#xA;    .GroupBy(p =&gt; p.Doctor)&#xA;    .Where(g =&gt; g.Count() &gt; <span class="minv">2</span>)&#xA;    .Select(g =&gt; new DoctorLoad&#xA;    {&#xA;        Doctor = g.Key,&#xA;        PatientCount = g.Count()&#xA;    })&#xA;    .ToList();</code></pre>
 </div>
-<h3>Нәтиже</h3>    <div class="empty">
-        <svg viewBox="0 0 120 40" aria-hidden="true"><path d="M0 20h120"/></svg>
-        <p>Нәтиже бос — шартқа сәйкес дәрігер жоқ.</p>
+
+            <div class="console" aria-live="polite"><div class="ln dim">$ күтуде…</div></div>
+            <h3>Нәтиже</h3>
+            <div class="out"><div class="wait small">Әлі орындалған жоқ</div></div>
+        </section>
+        <section class="lane" data-lane="query">
+            <div class="lanehead"><h2>Query Syntax</h2><button type="button" class="go" data-run="query">▶ Орындау</button></div>
+            <div class="term">
+    <div class="tbar"><i></i><i></i><i></i><span>Query Syntax</span>
+        <button type="button" class="copy">Көшіру</button>
     </div>
-</section>
-    <section class="lane"><h2>Query Syntax</h2><div class="term">
-    <div class="tbar"><i></i><i></i><i></i><span>DoctorWorkloadService.Task3_Query(2)</span>
-        <button type="button" class="copy" onclick="navigator.clipboard?.writeText(this.closest('.term').querySelector('code').innerText);this.textContent='Көшірілді ✓'">Көшіру</button>
-    </div>
-    <pre><code>var result = from p in patients&#xA;             group p by p.Doctor into g&#xA;             where g.Count() &gt; 2&#xA;             select new DoctorLoad&#xA;             {&#xA;                 Doctor = g.Key,&#xA;                 PatientCount = g.Count()&#xA;             };</code></pre>
+    <pre><code>var result = from p in patients&#xA;             group p by p.Doctor into g&#xA;             where g.Count() &gt; <span class="minv">2</span>&#xA;             select new DoctorLoad&#xA;             {&#xA;                 Doctor = g.Key,&#xA;                 PatientCount = g.Count()&#xA;             };</code></pre>
 </div>
-<h3>Нәтиже</h3>    <div class="empty">
-        <svg viewBox="0 0 120 40" aria-hidden="true"><path d="M0 20h120"/></svg>
-        <p>Нәтиже бос — шартқа сәйкес дәрігер жоқ.</p>
-    </div>
-</section>
+
+            <div class="console" aria-live="polite"><div class="ln dim">$ күтуде…</div></div>
+            <h3>Нәтиже</h3>
+            <div class="out"><div class="wait small">Әлі орындалған жоқ</div></div>
+        </section>
 </div>
-<div class="answer"><span>Жауап</span>
-    Пациент саны 2-ден көп дәрігер жоқ — ең көп жүктеме 2 пациент.
-</div>
+<div class="answer" id="answer" hidden><span>Жауап</span><b id="answerText"></b></div>
+
 <a class="next" href="task4.html">Келесі: 4-тапсырма →</a>
 
         <footer>4-практикалық жұмыс · Дәрігерлердің жұмыс жүктемесін есептеу · Медициналық деректер оқу мақсатында ойдан алынған.</footer>
     </main>
+    <script>window.SEED=[{"name": "Алиев Нұрлан", "doctor": "Серік дәрігер"}, {"name": "Сейітова Айгүл", "doctor": "Қасымова дәрігер"}, {"name": "Омаров Данияр", "doctor": "Қасымова дәрігер"}, {"name": "Мұратова Әлия", "doctor": "Ахметов дәрігер"}, {"name": "Беков Арман", "doctor": "Серік дәрігер"}];</script>
+    <script src="js/site.js"></script>
 </body>
 </html>
