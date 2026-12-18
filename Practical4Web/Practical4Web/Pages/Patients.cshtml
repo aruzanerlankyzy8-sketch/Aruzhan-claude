@@ -1,0 +1,23 @@
+@page
+@{
+    ViewData["Title"] = "Бастапқы деректер";
+    var patients = PatientData.Patients.OrderBy(p => p.Id).ToList();
+}
+<h1>Бастапқы деректер жиыны</h1>
+<p class="lead">List&lt;Patient&gt; — @patients.Count() пациент. Барлық тапсырма осы деректермен орындалады.</p>
+<div class="scroll">
+<table>
+    <thead><tr><th>Id</th><th>Аты-жөні</th><th>Жасы</th><th>Жынысы</th><th>Диагнозы</th><th>Бөлімше</th><th>Келген күні</th><th>Дәрігер</th><th>Стационар</th></tr></thead>
+    <tbody>
+    @foreach (var p in patients)
+    {
+        <tr>
+            <td>@p.Id</td><td>@p.FullName</td><td>@p.Age</td><td>@p.Gender</td><td>@p.Diagnosis</td>
+            <td>@p.Department</td><td>@p.VisitDate.ToString("dd.MM.yyyy")</td><td>@p.Doctor</td>
+            <td>@(p.IsHospitalized ? "Иә" : "Жоқ")</td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
+<p class="note">Медициналық деректер оқу мақсатында ойдан алынған.</p>

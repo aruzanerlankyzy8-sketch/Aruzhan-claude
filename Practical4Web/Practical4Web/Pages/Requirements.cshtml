@@ -1,0 +1,36 @@
+@page
+@{
+    ViewData["Title"] = "Талаптар";
+}
+<h1>Студенттерге қойылатын жалпы талаптардың орындалуы</h1>
+<div class="scroll">
+<table>
+<thead><tr><th>Талап</th><th>Орындалуы</th><th>Жобада қайда</th></tr></thead>
+<tbody>
+<tr><td>Барлық тапсырмалар C# тілінде орындалуы керек</td><td class="ok">✓</td><td>ASP.NET Core Razor Pages (.NET 8), барлық логика C#-та: <code>Services/DoctorWorkloadService.cs</code></td></tr>
+<tr><td>LINQ сұраныстары Query Syntax және Method Syntax тәсілдерімен қолданылуы тиіс</td><td class="ok">✓</td><td>Әр тапсырмада екі әдіс: <code>Task1_Method()</code> / <code>Task1_Query()</code> … <code>Task4_Method()</code> / <code>Task4_Query()</code></td></tr>
+<tr><td>Әр тапсырмада бастапқы деректер жиыны болуы керек</td><td class="ok">✓</td><td><code>Data/PatientData.cs</code> — <a asp-page="/Patients">5 пациент</a></td></tr>
+<tr><td>Нәтижелер консольге немесе Windows Forms интерфейсіне шығарылуы мүмкін</td><td class="ok">✓</td><td>Нәтижелер веб-бетке (сайт интерфейсіне) шығарылады</td></tr>
+<tr><td>Әр практикалық жұмыста кодтың орындалу нәтижесі көрсетілуі керек</td><td class="ok">✓</td><td>Әр тапсырма бетінде код пен оның нақты орындалу нәтижесі қатар көрсетіледі</td></tr>
+<tr><td>Медициналық деректер оқу мақсатында ойдан алынған болуы тиіс</td><td class="ok">✓</td><td>Пациенттер мен дәрігерлер ойдан алынған</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Қолданылған LINQ операторлары</h2>
+<table>
+<thead><tr><th>Оператор</th><th>Не істейді</th><th>Қай тапсырмада</th></tr></thead>
+<tbody>
+<tr><td><code>GroupBy()</code> / <code>group by</code></td><td>Пациенттерді дәрігер бойынша топтайды</td><td>1, 2, 3, 4</td></tr>
+<tr><td><code>Count()</code></td><td>Әр топтағы пациенттер санын есептейді</td><td>1, 2, 3, 4</td></tr>
+<tr><td><code>Max()</code></td><td>Ең үлкен пациент санын табады</td><td>2</td></tr>
+<tr><td><code>OrderByDescending()</code> / <code>orderby … descending</code></td><td>Жүктеме бойынша кему ретімен сұрыптайды</td><td>4</td></tr>
+<tr><td><code>Where()</code>, <code>Select()</code>, <code>ThenBy()</code></td><td>Сүзу, нәтижені құру, тең мәндерді қосымша сұрыптау</td><td>2, 3, 4</td></tr>
+</tbody>
+</table>
+
+<h2>Қорытынды</h2>
+<p>LINQ-тің <code>GroupBy()</code> операторы пациенттерді дәрігер бойынша топтады, <code>Count()</code> әр топтағы пациент санын есептеді,
+<code>Max()</code> ең үлкен жүктемені тапты, ал <code>OrderByDescending()</code> дәрігерлерді жүктеме бойынша кему ретімен орналастырды.
+Серік дәрігер мен Қасымова дәрігердің жүктемесі ең жоғары (2 пациент), 2-ден көп пациент қабылдаған дәрігер жоқ.
+Емхана басшылығы осындай сұраныстар арқылы дәрігерлер арасындағы жүктемені біркелкі бөле алады.</p>

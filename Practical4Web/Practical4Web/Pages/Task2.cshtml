@@ -1,0 +1,50 @@
+@page
+@inject DoctorWorkloadService Service
+@{
+    ViewData["Title"] = "2-тапсырма";
+    var max = Service.MaxPatientCount();
+    var method = Service.Task2_Method();
+    var query = Service.Task2_Query();
+}
+<h1>2-тапсырма. Ең көп пациент қабылдаған дәрігер</h1>
+<p class="lead"><code>Max()</code> ең үлкен пациент санын табады: <b>@max</b>. Содан кейін сол санға тең дәрігерлер таңдалады — нәтиже тең болса, бәрі көрсетіледі.</p>
+<div class="grid2">
+<section class="box">
+<h2>Method Syntax</h2>
+<pre>int max = patients
+    .GroupBy(p => p.Doctor)
+    .Max(g => g.Count());
+
+var result = patients
+    .GroupBy(p => p.Doctor)
+    .Where(g => g.Count() == max)
+    .Select(g => new DoctorLoad
+    {
+        Doctor = g.Key,
+        PatientCount = g.Count()
+    })
+    .ToList();</pre>
+<h3>Нәтиже</h3>
+<partial name="_LoadTable" model="method" />
+</section>
+<section class="box">
+<h2>Query Syntax</h2>
+<pre>var groups = from p in patients
+             group p by p.Doctor into g
+             select new DoctorLoad
+             {
+                 Doctor = g.Key,
+                 PatientCount = g.Count()
+             };
+
+int max = (from d in groups
+           select d.PatientCount).Max();
+
+var result = from d in groups
+             where d.PatientCount == max
+             select d;</pre>
+<h3>Нәтиже</h3>
+<partial name="_LoadTable" model="query" />
+</section>
+</div>
+<p class="answer"><b>Жауап:</b> Max = @max. Ең көп пациент қабылдаған: @string.Join(" және ", method.Select(d => d.Doctor)).</p>

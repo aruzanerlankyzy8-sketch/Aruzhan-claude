@@ -1,0 +1,40 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Басты бет";
+}
+<section class="hero">
+    <h1>4-практикалық жұмыс. Дәрігерлердің жұмыс жүктемесін есептеу</h1>
+    <p class="lead">
+        Ең көп жүктеме — <b>@Model.Max пациент</b>:
+        @string.Join(" және ", Model.TopDoctors.Select(d => d.Doctor)).
+        Барлығы @Model.TotalPatients пациент, @Model.Loads.Count дәрігер.
+    </p>
+</section>
+
+<div class="grid2">
+    <section>
+        <h2>Әр дәрігердің пациенттер саны</h2>
+        <partial name="_LoadTable" model="Model.Loads" />
+    </section>
+    <section class="figs">
+        <div><b>@Model.TotalPatients</b>пациент <code>Count()</code></div>
+        <div><b>@Model.Loads.Count</b>дәрігер <code>GroupBy()</code></div>
+        <div><b>@Model.Max</b>ең көп жүктеме <code>Max()</code></div>
+        <div><b>@Model.Over2</b>2-ден көп пациенті бар дәрігер</div>
+    </section>
+</div>
+
+<section>
+    <h2>Тапсырма</h2>
+    <p><b>Мақсаты:</b> емхана дәрігерлерінің қабылдаған пациенттер санын анықтау.</p>
+    <ol class="tasks">
+        <li><a asp-page="/Task1">Әр дәрігердің қабылдаған пациенттер санын есептеңіз.</a></li>
+        <li><a asp-page="/Task2">Ең көп пациент қабылдаған дәрігерді табыңыз.</a></li>
+        <li><a asp-page="/Task3">Пациент саны 2-ден жоғары дәрігерлерді шығарыңыз.</a></li>
+        <li><a asp-page="/Task4">Дәрігерлерді жұмыс жүктемесі бойынша сұрыптаңыз.</a></li>
+    </ol>
+    <p>Қолданылатын LINQ операторлары:
+        <code>GroupBy()</code> <code>Count()</code> <code>Max()</code> <code>OrderByDescending()</code>.
+        Әр тапсырма Method Syntax және Query Syntax тәсілдерімен орындалған.</p>
+</section>

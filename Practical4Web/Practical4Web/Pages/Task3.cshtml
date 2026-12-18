@@ -1,0 +1,56 @@
+@page
+@inject DoctorWorkloadService Service
+@{
+    ViewData["Title"] = "3-тапсырма";
+    int min = 2;
+    if (int.TryParse(Request.Query["min"], out var m) && m >= 0 && m <= 100) min = m;
+    var method = Service.Task3_Method(min);
+    var query = Service.Task3_Query(min);
+}
+<h1>3-тапсырма. Пациент саны @min-ден жоғары дәрігерлер</h1>
+<p class="lead">Топтар <code>Where(g =&gt; g.Count() &gt; @min)</code> шартымен сүзіледі. Тапсырма бойынша шек — 2. Тексеру үшін шекті өзгертіп көруге болады.</p>
+<form method="get" class="filter">
+    <label for="min">Пациент саны мынадан көп:</label>
+    <input id="min" name="min" type="number" min="0" max="100" value="@min" />
+    <button type="submit">Сүзу</button>
+    @if (min != 2) { <a asp-page="/Task3">Тапсырмадағы шекке (2) қайту</a> }
+</form>
+<div class="grid2">
+<section class="box">
+<h2>Method Syntax</h2>
+<pre>var result = patients
+    .GroupBy(p => p.Doctor)
+    .Where(g => g.Count() > @min)
+    .Select(g => new DoctorLoad
+    {
+        Doctor = g.Key,
+        PatientCount = g.Count()
+    })
+    .ToList();</pre>
+<h3>Нәтиже</h3>
+<partial name="_LoadTable" model="method" />
+</section>
+<section class="box">
+<h2>Query Syntax</h2>
+<pre>var result = from p in patients
+             group p by p.Doctor into g
+             where g.Count() > @min
+             select new DoctorLoad
+             {
+                 Doctor = g.Key,
+                 PatientCount = g.Count()
+             };</pre>
+<h3>Нәтиже</h3>
+<partial name="_LoadTable" model="query" />
+</section>
+</div>
+<p class="answer"><b>Жауап:</b>
+@if (method.Count == 0)
+{
+    @:Пациент саны @min-ден көп дәрігер жоқ — ең көп жүктеме @Service.MaxPatientCount() пациент.
+}
+else
+{
+    @string.Join("; ", method.Select(d => $"{d.Doctor} — {d.PatientCount}"))
+}
+</p>

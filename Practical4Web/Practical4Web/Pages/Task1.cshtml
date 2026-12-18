@@ -1,0 +1,40 @@
+@page
+@inject DoctorWorkloadService Service
+@{
+    ViewData["Title"] = "1-тапсырма";
+    var method = Service.Task1_Method();
+    var query = Service.Task1_Query();
+}
+<h1>1-тапсырма. Әр дәрігердің қабылдаған пациенттер саны</h1>
+<p class="lead">Пациенттер <code>GroupBy()</code> арқылы дәрігер бойынша топталып, әр топтағы пациенттер <code>Count()</code> арқылы саналады.</p>
+<div class="grid2">
+<section class="box">
+<h2>Method Syntax</h2>
+<pre>var result = patients
+    .GroupBy(p => p.Doctor)
+    .Select(g => new DoctorLoad
+    {
+        Doctor = g.Key,
+        PatientCount = g.Count(),
+        Patients = g.Select(p => p.FullName).ToList()
+    })
+    .ToList();</pre>
+<h3>Нәтиже</h3>
+<partial name="_LoadTable" model="method" />
+</section>
+<section class="box">
+<h2>Query Syntax</h2>
+<pre>var result = from p in patients
+             group p by p.Doctor into g
+             select new DoctorLoad
+             {
+                 Doctor = g.Key,
+                 PatientCount = g.Count(),
+                 Patients = (from x in g
+                             select x.FullName).ToList()
+             };</pre>
+<h3>Нәтиже</h3>
+<partial name="_LoadTable" model="query" />
+</section>
+</div>
+<p class="answer"><b>Жауап:</b> @string.Join("; ", method.Select(d => $"{d.Doctor} — {d.PatientCount}")).</p>
