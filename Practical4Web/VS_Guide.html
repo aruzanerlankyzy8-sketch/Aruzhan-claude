@@ -1,0 +1,950 @@
+<!DOCTYPE html><html lang="kk"><head><meta charset="utf-8"><title>Visual Studio нұсқаулығы</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=JetBrains+Mono&display=swap">
+<style>
+body{font:14px/1.55 Manrope,sans-serif;color:#0d2b30;margin:0}
+h1{font-size:30px;margin:0 0 6px}h2{font-size:20px;margin:26px 0 10px;color:#0f8a7e}
+.cover{background:#062a30;color:#e6fbf5;padding:28px;border-radius:16px}
+.cover p{margin:4px 0}
+ol.s li{margin:6px 0}
+.box{background:#eef7f5;border-left:5px solid #ff6b5b;padding:10px 14px;border-radius:8px;margin:10px 0}
+pre{background:#071f24;color:#d7efe9;padding:12px;border-radius:8px;font:10.5px/1.45 "JetBrains Mono",monospace;white-space:pre-wrap;word-break:break-word;font-variant-ligatures:none}
+.f h3{display:flex;align-items:center;gap:10px;font-size:15px;margin:20px 0 4px}
+.f h3 span{background:#ff6b5b;color:#fff;border-radius:8px;min-width:28px;height:28px;display:grid;place-items:center}
+.f p{margin:0 0 6px}
+.tree{font:12px/1.5 "JetBrains Mono",monospace;background:#eef7f5;padding:12px;border-radius:8px;white-space:pre}
+</style></head><body>
+<div class="cover"><h1>4-практикалық жұмысты Visual Studio-да жасау</h1>
+<p>«Ақылды емхана» сайты · ASP.NET Core Razor Pages · C# · LINQ</p>
+<p>LINQ операторлары: GroupBy(), Count(), Max(), OrderByDescending()</p></div>
+
+<h2>1-қадам. Жаңа жоба құру</h2>
+<ol class="s">
+<li>Visual Studio 2022 ашып, <b>Create a new project</b> басыңыз.</li>
+<li>Іздеу жолына <b>Razor</b> деп жазып, <b>ASP.NET Core Web App (Razor Pages)</b> (C#) шаблонын таңдаңыз → <b>Next</b>.</li>
+<li><b>Project name:</b> <code>Practical4Web</code> (дәл осылай жазыңыз — кодтағы namespace осы атпен) → <b>Next</b>.</li>
+<li><b>Framework:</b> .NET 8.0 · Authentication: None · <b>Configure for HTTPS</b> белгісін алып тастаңыз → <b>Create</b>.</li>
+</ol>
+<div class="box">Шаблон көрсетілмесе: Visual Studio Installer → Modify → <b>ASP.NET and web development</b> бөлімін белгілеп орнатыңыз.</div>
+
+<h2>2-қадам. Артық файлдарды өшіру</h2>
+<p>Solution Explorer-де мыналарды өшіріңіз (тышқанның оң жағы → Delete):</p>
+<ul><li><code>Pages/Privacy.cshtml</code></li><li><code>Pages/Shared/_Layout.cshtml.css</code></li><li><code>Pages/Shared/_ValidationScriptsPartial.cshtml</code></li><li><code>wwwroot/lib</code> және <code>wwwroot/js</code> бумалары</li></ul>
+
+<h2>3-қадам. Бумаларды құру</h2>
+<p>Жоба атауына оң жақ батырма → <b>Add → New Folder</b>: <code>Models</code>, <code>Data</code>, <code>Services</code>.</p>
+<div class="tree">Practical4Web
+├─ Models/      Patient.cs, BarsVm.cs
+├─ Data/        PatientData.cs
+├─ Services/    DoctorWorkloadService.cs, Ui.cs
+├─ Pages/
+│  ├─ Shared/   _Layout.cshtml, _Bars.cshtml, _Code.cshtml
+│  ├─ _ViewImports.cshtml, Index.cshtml(+.cs), Patients.cshtml
+│  └─ Task1..Task4.cshtml, Requirements.cshtml
+├─ wwwroot/css/site.css
+├─ Properties/launchSettings.json
+└─ Program.cs</div>
+
+<h2>4-қадам. Файлдарды қосу</h2>
+<ul>
+<li><b>.cs файл:</b> бумаға оң жақ батырма → Add → <b>Class…</b> → атын жазыңыз → ішіндегісін өшіріп, төмендегі кодты қойыңыз.</li>
+<li><b>Razor бет (Patients, Task1…):</b> Pages бумасына оң жақ батырма → Add → <b>Razor Page…</b> → <b>Razor Page - Empty</b>. Пайда болған <code>.cshtml.cs</code> файлын өшіріңіз (бұл беттерге керек емес), <code>.cshtml</code> ішіне кодты қойыңыз.</li>
+<li><b>_Bars, _Code:</b> Pages/Shared → Add → <b>View…</b> → Razor View - Empty.</li>
+</ul>
+<div class="box">Ескерту: Razor Page арқылы қосқанда <code>.cshtml.cs</code> файлын өшірмесеңіз, бетте <code>@model</code> жолы болмағандықтан ол жай ғана пайдаланылмайды, бірақ таза болу үшін өшірген дұрыс. <b>Index.cshtml.cs</b> файлын өшірмеңіз — ол керек.</div>
+
+<h2>5-қадам. Файлдардың коды</h2>
+<section class="f"><h3><span>1</span>Models/Patient.cs</h3><p>Бума: <b>Models</b> · Patient және DoctorLoad кластары.</p><pre>namespace Practical4Web.Models;
+
+// Пациент класы (практикалық жұмыстың деректер қоры)
+public class Patient
+{
+    public int Id { get; set; }
+    public string FullName { get; set; } = &quot;&quot;;
+    public int Age { get; set; }
+    public string Gender { get; set; } = &quot;&quot;;
+    public string Diagnosis { get; set; } = &quot;&quot;;
+    public string Department { get; set; } = &quot;&quot;;
+    public DateTime VisitDate { get; set; }
+    public string Doctor { get; set; } = &quot;&quot;;
+    public bool IsHospitalized { get; set; }
+}
+
+// Дәрігердің жұмыс жүктемесі (LINQ сұранысының нәтижесі)
+public class DoctorLoad
+{
+    public string Doctor { get; set; } = &quot;&quot;;
+    public int PatientCount { get; set; }
+    public List&lt;string&gt; Patients { get; set; } = new();
+}
+</pre></section><section class="f"><h3><span>2</span>Models/BarsVm.cs</h3><p>Бума: <b>Models</b> · Диаграммаға берілетін модель.</p><pre>namespace Practical4Web.Models;
+
+// Диаграмма partial-ына берілетін модель
+public class BarsVm
+{
+    public List&lt;DoctorLoad&gt; Items { get; set; } = new();
+    public int Scale { get; set; }          // ең үлкен мән (100%)
+    public int? Threshold { get; set; }     // 3-тапсырмадағы шек сызығы
+}
+</pre></section><section class="f"><h3><span>3</span>Data/PatientData.cs</h3><p>Бума: <b>Data</b> · Бастапқы деректер жиыны (5 пациент).</p><pre>using Practical4Web.Models;
+
+namespace Practical4Web.Data;
+
+// Бастапқы деректер жиыны.
+// Медициналық деректер оқу мақсатында ойдан алынған.
+public static class PatientData
+{
+    public static List&lt;Patient&gt; Patients { get; } = new List&lt;Patient&gt;
+    {
+        new Patient { Id=1, FullName=&quot;Алиев Нұрлан&quot;, Age=45, Gender=&quot;Ер&quot;, Diagnosis=&quot;Қант диабеті&quot;,
+            Department=&quot;Эндокринология&quot;, VisitDate=new DateTime(2026,12,1),
+            Doctor=&quot;Серік дәрігер&quot;, IsHospitalized=true },
+        new Patient { Id=2, FullName=&quot;Сейітова Айгүл&quot;, Age=32, Gender=&quot;Әйел&quot;, Diagnosis=&quot;Гипертония&quot;,
+            Department=&quot;Кардиология&quot;, VisitDate=new DateTime(2026,12,2),
+            Doctor=&quot;Қасымова дәрігер&quot;, IsHospitalized=false },
+        new Patient { Id=3, FullName=&quot;Омаров Данияр&quot;, Age=60, Gender=&quot;Ер&quot;, Diagnosis=&quot;Жүрек ауруы&quot;,
+            Department=&quot;Кардиология&quot;, VisitDate=new DateTime(2026,12,3),
+            Doctor=&quot;Қасымова дәрігер&quot;, IsHospitalized=true },
+        new Patient { Id=4, FullName=&quot;Мұратова Әлия&quot;, Age=25, Gender=&quot;Әйел&quot;, Diagnosis=&quot;Гастрит&quot;,
+            Department=&quot;Гастроэнтерология&quot;, VisitDate=new DateTime(2026,12,4),
+            Doctor=&quot;Ахметов дәрігер&quot;, IsHospitalized=false },
+        new Patient { Id=5, FullName=&quot;Беков Арман&quot;, Age=70, Gender=&quot;Ер&quot;, Diagnosis=&quot;Қант диабеті&quot;,
+            Department=&quot;Эндокринология&quot;, VisitDate=new DateTime(2026,12,5),
+            Doctor=&quot;Серік дәрігер&quot;, IsHospitalized=true }
+    };
+}
+</pre></section><section class="f"><h3><span>4</span>Services/DoctorWorkloadService.cs</h3><p>Бума: <b>Services</b> · <b>Негізгі файл:</b> LINQ сұраныстары, Method және Query Syntax.</p><pre>using Practical4Web.Models;
+
+namespace Practical4Web.Services;
+
+// 4-практикалық жұмыс. Дәрігерлердің жұмыс жүктемесін есептеу.
+// Қолданылатын LINQ операторлары: GroupBy(), Count(), Max(), OrderByDescending().
+// Әр тапсырма екі тәсілмен орындалады: Method Syntax және Query Syntax.
+public class DoctorWorkloadService
+{
+    private readonly List&lt;Patient&gt; _patients;
+
+    public DoctorWorkloadService(List&lt;Patient&gt; patients)
+    {
+        _patients = patients;
+    }
+
+    // ---------------------------------------------------------------
+    // 1-тапсырма. Әр дәрігердің қабылдаған пациенттер санын есептеу
+    // GroupBy() + Count()
+    // ---------------------------------------------------------------
+    public List&lt;DoctorLoad&gt; Task1_Method()
+    {
+        return _patients
+            .GroupBy(p =&gt; p.Doctor)
+            .Select(g =&gt; new DoctorLoad
+            {
+                Doctor = g.Key,
+                PatientCount = g.Count(),
+                Patients = g.Select(p =&gt; p.FullName).ToList()
+            })
+            .ToList();
+    }
+
+    public List&lt;DoctorLoad&gt; Task1_Query()
+    {
+        var result = from p in _patients
+                     group p by p.Doctor into g
+                     select new DoctorLoad
+                     {
+                         Doctor = g.Key,
+                         PatientCount = g.Count(),
+                         Patients = (from x in g select x.FullName).ToList()
+                     };
+        return result.ToList();
+    }
+
+    // ---------------------------------------------------------------
+    // 2-тапсырма. Ең көп пациент қабылдаған дәрігерді табу
+    // GroupBy() + Count() + Max()
+    // ---------------------------------------------------------------
+    public int MaxPatientCount()
+    {
+        return _patients
+            .GroupBy(p =&gt; p.Doctor)
+            .Max(g =&gt; g.Count());
+    }
+
+    public List&lt;DoctorLoad&gt; Task2_Method()
+    {
+        int max = _patients.GroupBy(p =&gt; p.Doctor).Max(g =&gt; g.Count());
+
+        return _patients
+            .GroupBy(p =&gt; p.Doctor)
+            .Where(g =&gt; g.Count() == max)
+            .Select(g =&gt; new DoctorLoad { Doctor = g.Key, PatientCount = g.Count() })
+            .ToList();
+    }
+
+    public List&lt;DoctorLoad&gt; Task2_Query()
+    {
+        var groups = from p in _patients
+                     group p by p.Doctor into g
+                     select new DoctorLoad { Doctor = g.Key, PatientCount = g.Count() };
+
+        int max = (from d in groups select d.PatientCount).Max();
+
+        var result = from d in groups
+                     where d.PatientCount == max
+                     select d;
+        return result.ToList();
+    }
+
+    // ---------------------------------------------------------------
+    // 3-тапсырма. Пациент саны 2-ден жоғары дәрігерлерді шығару
+    // GroupBy() + Count() + Where()
+    // ---------------------------------------------------------------
+    public List&lt;DoctorLoad&gt; Task3_Method(int min)
+    {
+        return _patients
+            .GroupBy(p =&gt; p.Doctor)
+            .Where(g =&gt; g.Count() &gt; min)
+            .Select(g =&gt; new DoctorLoad { Doctor = g.Key, PatientCount = g.Count() })
+            .ToList();
+    }
+
+    public List&lt;DoctorLoad&gt; Task3_Query(int min)
+    {
+        var result = from p in _patients
+                     group p by p.Doctor into g
+                     where g.Count() &gt; min
+                     select new DoctorLoad { Doctor = g.Key, PatientCount = g.Count() };
+        return result.ToList();
+    }
+
+    // ---------------------------------------------------------------
+    // 4-тапсырма. Дәрігерлерді жұмыс жүктемесі бойынша сұрыптау
+    // GroupBy() + Count() + OrderByDescending()
+    // ---------------------------------------------------------------
+    public List&lt;DoctorLoad&gt; Task4_Method()
+    {
+        return _patients
+            .GroupBy(p =&gt; p.Doctor)
+            .Select(g =&gt; new DoctorLoad
+            {
+                Doctor = g.Key,
+                PatientCount = g.Count(),
+                Patients = g.Select(p =&gt; p.FullName).ToList()
+            })
+            .OrderByDescending(d =&gt; d.PatientCount)
+            .ThenBy(d =&gt; d.Doctor)
+            .ToList();
+    }
+
+    public List&lt;DoctorLoad&gt; Task4_Query()
+    {
+        var result = from p in _patients
+                     group p by p.Doctor into g
+                     orderby g.Count() descending, g.Key
+                     select new DoctorLoad
+                     {
+                         Doctor = g.Key,
+                         PatientCount = g.Count(),
+                         Patients = (from x in g select x.FullName).ToList()
+                     };
+        return result.ToList();
+    }
+}
+</pre></section><section class="f"><h3><span>5</span>Services/Ui.cs</h3><p>Бума: <b>Services</b> · Аватар әрпі мен түсі.</p><pre>namespace Practical4Web.Services;
+
+// Интерфейске арналған көмекші әдістер (аватар әрпі мен түсі)
+public static class Ui
+{
+    private static readonly string[] Colors = { &quot;#ff6b5b&quot;, &quot;#12b5a6&quot;, &quot;#f5a623&quot;, &quot;#4c7cf0&quot;, &quot;#d6457a&quot; };
+
+    public static string Initial(string doctor) =&gt;
+        string.IsNullOrWhiteSpace(doctor) ? &quot;?&quot; : doctor.Trim()[0].ToString().ToUpper();
+
+    public static string Color(string doctor)
+    {
+        // Әр дәрігерге өз түсі: дәрігерлердің жеке тізіміндегі реті бойынша (LINQ Select + Distinct)
+        var doctors = Practical4Web.Data.PatientData.Patients
+            .Select(p =&gt; p.Doctor)
+            .Distinct()
+            .ToList();
+        int i = Math.Max(doctors.IndexOf(doctor), 0);
+        return Colors[i % Colors.Length];
+    }
+
+    public static string Short(string doctor) =&gt; doctor.Replace(&quot; дәрігер&quot;, &quot;&quot;);
+}
+</pre></section><section class="f"><h3><span>6</span>Program.cs</h3><p>Бума: <b>(түбір)</b> · Бар файлдың ішіндегісін толық ауыстырыңыз.</p><pre>using Practical4Web.Data;
+using Practical4Web.Services;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddRazorPages();
+// LINQ сервисін бастапқы деректермен тіркеу
+builder.Services.AddSingleton(new DoctorWorkloadService(PatientData.Patients));
+
+var app = builder.Build();
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler(&quot;/Error&quot;);
+}
+
+app.UseStaticFiles();
+app.UseRouting();
+app.MapRazorPages();
+
+app.Run();
+</pre></section><section class="f"><h3><span>7</span>Pages/_ViewImports.cshtml</h3><p>Бума: <b>Pages</b> · Бар файлды ауыстырыңыз.</p><pre>@using Practical4Web
+@using Practical4Web.Models
+@using Practical4Web.Data
+@using Practical4Web.Services
+@namespace Practical4Web.Pages
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+</pre></section><section class="f"><h3><span>8</span>Pages/Shared/_Layout.cshtml</h3><p>Бума: <b>Pages/Shared</b> · Бар файлды ауыстырыңыз (бүйір мәзір).</p><pre>&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;kk&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;utf-8&quot; /&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+    &lt;title&gt;@ViewData[&quot;Title&quot;] — Емхана · LINQ&lt;/title&gt;
+    &lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.googleapis.com&quot; /&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&amp;family=Manrope:wght@400;600;800&amp;family=JetBrains+Mono&amp;display=swap&quot; /&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;~/css/site.css&quot; asp-append-version=&quot;true&quot; /&gt;
+&lt;/head&gt;
+@{
+    var page = ViewContext.RouteData.Values[&quot;page&quot;]?.ToString() ?? &quot;/Index&quot;;
+    var items = new (string Page, string Label, string Icon)[]
+    {
+        (&quot;/Index&quot;, &quot;Басты бет&quot;, &quot;M3 11l9-8 9 8v10h-6v-6H9v6H3z&quot;),
+        (&quot;/Patients&quot;, &quot;Пациенттер&quot;, &quot;M12 12a4 4 0 100-8 4 4 0 000 8zm-8 9a8 8 0 0116 0z&quot;),
+        (&quot;/Task1&quot;, &quot;1 · Санау&quot;, &quot;M4 20V10m6 10V4m6 16v-7m4 7H2&quot;),
+        (&quot;/Task2&quot;, &quot;2 · Көшбасшы&quot;, &quot;M3 18h18l-2-10-5 4-2-7-2 7-5-4z&quot;),
+        (&quot;/Task3&quot;, &quot;3 · Сүзгі&quot;, &quot;M3 5h18l-7 8v6l-4 2v-8z&quot;),
+        (&quot;/Task4&quot;, &quot;4 · Рейтинг&quot;, &quot;M8 21h8m-4-4v4M6 4h12v5a6 6 0 01-12 0zM6 6H3a3 3 0 003 4m12-4h3a3 3 0 01-3 4&quot;),
+        (&quot;/Requirements&quot;, &quot;Талаптар&quot;, &quot;M9 12l2 2 4-4M5 3h14v18H5z&quot;)
+    };
+}
+&lt;body&gt;
+    &lt;aside class=&quot;side&quot;&gt;
+        &lt;a class=&quot;logo&quot; asp-page=&quot;/Index&quot;&gt;
+            &lt;svg viewBox=&quot;0 0 40 40&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect width=&quot;40&quot; height=&quot;40&quot; rx=&quot;12&quot; fill=&quot;#ff6b5b&quot;/&gt;&lt;path d=&quot;M17 9h6v8h8v6h-8v8h-6v-8H9v-6h8z&quot; fill=&quot;#fff&quot;/&gt;&lt;/svg&gt;
+            &lt;span&gt;Ақылды&lt;br/&gt;емхана&lt;/span&gt;
+        &lt;/a&gt;
+        &lt;nav&gt;
+            @foreach (var it in items)
+            {
+                &lt;a asp-page=&quot;@it.Page&quot; class=&quot;@(page == it.Page ? &quot;on&quot; : &quot;&quot;)&quot;&gt;
+                    &lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;@it.Icon&quot;/&gt;&lt;/svg&gt;@it.Label
+                &lt;/a&gt;
+            }
+        &lt;/nav&gt;
+        &lt;div class=&quot;pulse&quot; aria-hidden=&quot;true&quot;&gt;
+            &lt;svg viewBox=&quot;0 0 200 40&quot;&gt;&lt;path d=&quot;M0 20h60l8-14 10 28 8-22 6 8h108&quot;/&gt;&lt;/svg&gt;
+            &lt;span&gt;LINQ · C# · .NET 8&lt;/span&gt;
+        &lt;/div&gt;
+    &lt;/aside&gt;
+    &lt;main&gt;
+        @RenderBody()
+        &lt;footer&gt;4-практикалық жұмыс · Дәрігерлердің жұмыс жүктемесін есептеу · Медициналық деректер оқу мақсатында ойдан алынған.&lt;/footer&gt;
+    &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre></section><section class="f"><h3><span>9</span>Pages/Shared/_Bars.cshtml</h3><p>Бума: <b>Pages/Shared</b> · Жаңа: Razor View - Empty.</p><pre>@model BarsVm
+@{
+    int scale = Math.Max(Model.Scale, 1);
+}
+@if (Model.Items.Count == 0)
+{
+    &lt;div class=&quot;empty&quot;&gt;
+        &lt;svg viewBox=&quot;0 0 120 40&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M0 20h120&quot;/&gt;&lt;/svg&gt;
+        &lt;p&gt;Нәтиже бос — шартқа сәйкес дәрігер жоқ.&lt;/p&gt;
+    &lt;/div&gt;
+}
+else
+{
+    &lt;div class=&quot;bars @(Model.Threshold != null ? &quot;has-th&quot; : &quot;&quot;)&quot;&gt;
+        @if (Model.Threshold != null)
+        {
+            var frac = Math.Min(Model.Threshold.Value * 1.0 / scale, 1.0).ToString(&quot;0.####&quot;, System.Globalization.CultureInfo.InvariantCulture);
+            &lt;div class=&quot;th&quot; style=&quot;left:calc(50px + (100% - 50px) * @frac)&quot;&gt;&lt;span&gt;шек: @Model.Threshold&lt;/span&gt;&lt;/div&gt;
+        }
+        @for (int i = 0; i &lt; Model.Items.Count; i++)
+        {
+            var d = Model.Items[i];
+            var w = d.PatientCount * 100 / scale;
+            var hot = Model.Threshold == null || d.PatientCount &gt; Model.Threshold;
+            &lt;div class=&quot;brow @(hot ? &quot;&quot; : &quot;dim&quot;)&quot; style=&quot;--c:@Ui.Color(d.Doctor);--d:@(i * 120)ms&quot;&gt;
+                &lt;span class=&quot;ava&quot;&gt;@Ui.Initial(d.Doctor)&lt;/span&gt;
+                &lt;div class=&quot;bmain&quot;&gt;
+                    &lt;div class=&quot;bname&quot;&gt;&lt;b&gt;@d.Doctor&lt;/b&gt;&lt;span&gt;@d.PatientCount пациент&lt;/span&gt;&lt;/div&gt;
+                    &lt;div class=&quot;btrack&quot;&gt;&lt;i style=&quot;width:@w%&quot;&gt;&lt;/i&gt;&lt;/div&gt;
+                    @if (d.Patients.Count &gt; 0)
+                    {
+                        &lt;div class=&quot;chips&quot;&gt;@foreach (var p in d.Patients) { &lt;em&gt;@p&lt;/em&gt; }&lt;/div&gt;
+                    }
+                &lt;/div&gt;
+            &lt;/div&gt;
+        }
+    &lt;/div&gt;
+}
+</pre></section><section class="f"><h3><span>10</span>Pages/Shared/_Code.cshtml</h3><p>Бума: <b>Pages/Shared</b> · Жаңа: Razor View - Empty.</p><pre>@model (string Title, string Code)
+&lt;div class=&quot;term&quot;&gt;
+    &lt;div class=&quot;tbar&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;span&gt;@Model.Title&lt;/span&gt;
+        &lt;button type=&quot;button&quot; class=&quot;copy&quot; onclick=&quot;navigator.clipboard?.writeText(this.closest(&#x27;.term&#x27;).querySelector(&#x27;code&#x27;).innerText);this.textContent=&#x27;Көшірілді ✓&#x27;&quot;&gt;Көшіру&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;pre&gt;&lt;code&gt;@Model.Code&lt;/code&gt;&lt;/pre&gt;
+&lt;/div&gt;
+</pre></section><section class="f"><h3><span>11</span>Pages/Index.cshtml</h3><p>Бума: <b>Pages</b> · Бар файлды ауыстырыңыз.</p><pre>@page
+@model IndexModel
+@{
+    ViewData[&quot;Title&quot;] = &quot;Басты бет&quot;;
+}
+&lt;section class=&quot;hero&quot;&gt;
+    &lt;div class=&quot;hero-text&quot;&gt;
+        &lt;span class=&quot;kicker&quot;&gt;4-практикалық жұмыс&lt;/span&gt;
+        &lt;h1&gt;Дәрігерлердің жұмыс жүктемесі&lt;/h1&gt;
+        &lt;p class=&quot;lead&quot;&gt;Ең көп жүктеме — &lt;b&gt;@Model.Max пациент&lt;/b&gt;: @string.Join(&quot; және &quot;, Model.TopDoctors.Select(d =&gt; d.Doctor)). Барлығы @Model.TotalPatients пациент, @Model.Loads.Count дәрігер.&lt;/p&gt;
+        &lt;div class=&quot;ops&quot;&gt;
+            &lt;span&gt;GroupBy()&lt;/span&gt;&lt;span&gt;Count()&lt;/span&gt;&lt;span&gt;Max()&lt;/span&gt;&lt;span&gt;OrderByDescending()&lt;/span&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;monitor&quot; aria-label=&quot;Көрсеткіштер&quot;&gt;
+        &lt;div class=&quot;mtop&quot;&gt;&lt;span class=&quot;rec&quot;&gt;&lt;/span&gt;LIVE · LINQ монитор&lt;/div&gt;
+        &lt;svg class=&quot;ecg&quot; viewBox=&quot;0 0 600 120&quot; preserveAspectRatio=&quot;none&quot; aria-hidden=&quot;true&quot;&gt;
+            &lt;path d=&quot;M0 60h90l12-30 16 70 14-60 10 20h110l12-30 16 70 14-60 10 20h110l12-30 16 70 14-60 10 20h124&quot;/&gt;
+        &lt;/svg&gt;
+        &lt;div class=&quot;vitals&quot;&gt;
+            &lt;div class=&quot;v g&quot;&gt;&lt;small&gt;ПАЦИЕНТ · Count()&lt;/small&gt;&lt;b&gt;@Model.TotalPatients&lt;/b&gt;&lt;/div&gt;
+            &lt;div class=&quot;v y&quot;&gt;&lt;small&gt;ДӘРІГЕР · GroupBy()&lt;/small&gt;&lt;b&gt;@Model.Loads.Count&lt;/b&gt;&lt;/div&gt;
+            &lt;div class=&quot;v r&quot;&gt;&lt;small&gt;MAX · Max()&lt;/small&gt;&lt;b&gt;@Model.Max&lt;/b&gt;&lt;/div&gt;
+            &lt;div class=&quot;v c&quot;&gt;&lt;small&gt;&amp;gt; 2 ПАЦИЕНТ&lt;/small&gt;&lt;b&gt;@Model.Over2&lt;/b&gt;&lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/section&gt;
+
+&lt;h2 class=&quot;sec&quot;&gt;Дәрігерлер&lt;/h2&gt;
+&lt;div class=&quot;docs&quot;&gt;
+@foreach (var d in Model.Loads)
+{
+    var top = d.PatientCount == Model.Max;
+    &lt;article class=&quot;doc&quot; style=&quot;--c:@Ui.Color(d.Doctor)&quot;&gt;
+        @if (top) { &lt;span class=&quot;crown&quot; title=&quot;Ең көп жүктеме&quot;&gt;♛&lt;/span&gt; }
+        &lt;span class=&quot;ava big&quot;&gt;@Ui.Initial(d.Doctor)&lt;/span&gt;
+        &lt;h3&gt;@d.Doctor&lt;/h3&gt;
+        &lt;div class=&quot;ring&quot; style=&quot;--p:@(d.PatientCount * 100 / Model.Max)&quot;&gt;
+            &lt;b&gt;@d.PatientCount&lt;/b&gt;&lt;small&gt;пациент&lt;/small&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;chips&quot;&gt;@foreach (var p in d.Patients) { &lt;em&gt;@p&lt;/em&gt; }&lt;/div&gt;
+    &lt;/article&gt;
+}
+&lt;/div&gt;
+
+&lt;h2 class=&quot;sec&quot;&gt;Тапсырмалар&lt;/h2&gt;
+&lt;div class=&quot;tasks&quot;&gt;
+    &lt;a asp-page=&quot;/Task1&quot; class=&quot;tcard&quot;&gt;&lt;span&gt;1&lt;/span&gt;&lt;b&gt;Әр дәрігердің пациенттер саны&lt;/b&gt;&lt;small&gt;GroupBy() · Count()&lt;/small&gt;&lt;/a&gt;
+    &lt;a asp-page=&quot;/Task2&quot; class=&quot;tcard&quot;&gt;&lt;span&gt;2&lt;/span&gt;&lt;b&gt;Ең көп пациент қабылдаған дәрігер&lt;/b&gt;&lt;small&gt;Max()&lt;/small&gt;&lt;/a&gt;
+    &lt;a asp-page=&quot;/Task3&quot; class=&quot;tcard&quot;&gt;&lt;span&gt;3&lt;/span&gt;&lt;b&gt;Пациент саны 2-ден жоғары дәрігерлер&lt;/b&gt;&lt;small&gt;Where() · Count()&lt;/small&gt;&lt;/a&gt;
+    &lt;a asp-page=&quot;/Task4&quot; class=&quot;tcard&quot;&gt;&lt;span&gt;4&lt;/span&gt;&lt;b&gt;Жұмыс жүктемесі бойынша сұрыптау&lt;/b&gt;&lt;small&gt;OrderByDescending()&lt;/small&gt;&lt;/a&gt;
+&lt;/div&gt;
+</pre></section><section class="f"><h3><span>12</span>Pages/Index.cshtml.cs</h3><p>Бума: <b>Pages</b> · Бар файлды ауыстырыңыз.</p><pre>using Microsoft.AspNetCore.Mvc.RazorPages;
+using Practical4Web.Data;
+using Practical4Web.Models;
+using Practical4Web.Services;
+
+namespace Practical4Web.Pages;
+
+public class IndexModel : PageModel
+{
+    private readonly DoctorWorkloadService _service;
+    public IndexModel(DoctorWorkloadService service) =&gt; _service = service;
+
+    public List&lt;DoctorLoad&gt; Loads { get; private set; } = new();
+    public List&lt;DoctorLoad&gt; TopDoctors { get; private set; } = new();
+    public int Max { get; private set; }
+    public int TotalPatients { get; private set; }
+    public int Over2 { get; private set; }
+
+    public void OnGet()
+    {
+        Loads = _service.Task4_Method();                 // GroupBy + Count + OrderByDescending
+        Max = _service.MaxPatientCount();                // Max
+        TopDoctors = _service.Task2_Method();
+        TotalPatients = PatientData.Patients.Count();    // Count
+        Over2 = _service.Task3_Method(2).Count;
+    }
+}
+</pre></section><section class="f"><h3><span>13</span>Pages/Patients.cshtml</h3><p>Бума: <b>Pages</b> · Жаңа: Razor Page - Empty, атауы Patients.</p><pre>@page
+@{
+    ViewData[&quot;Title&quot;] = &quot;Пациенттер&quot;;
+    var patients = PatientData.Patients.OrderBy(p =&gt; p.Id).ToList();
+}
+&lt;header class=&quot;phead&quot;&gt;
+    &lt;span class=&quot;kicker&quot;&gt;Бастапқы деректер жиыны&lt;/span&gt;
+    &lt;h1&gt;Пациенттер · @patients.Count()&lt;/h1&gt;
+    &lt;p class=&quot;lead&quot;&gt;List&amp;lt;Patient&amp;gt; — барлық тапсырма осы деректермен орындалады. Деректер оқу мақсатында ойдан алынған.&lt;/p&gt;
+&lt;/header&gt;
+&lt;div class=&quot;pgrid&quot;&gt;
+@foreach (var p in patients)
+{
+    &lt;article class=&quot;pcard&quot; style=&quot;--c:@Ui.Color(p.Doctor)&quot;&gt;
+        &lt;div class=&quot;ptop&quot;&gt;&lt;span class=&quot;pid&quot;&gt;#@p.Id&lt;/span&gt;@if (p.IsHospitalized) { &lt;span class=&quot;tag hot&quot;&gt;Стационар&lt;/span&gt; } else { &lt;span class=&quot;tag&quot;&gt;Амбулатория&lt;/span&gt; }&lt;/div&gt;
+        &lt;h3&gt;@p.FullName&lt;/h3&gt;
+        &lt;p class=&quot;meta&quot;&gt;@p.Age жас · @p.Gender · @p.VisitDate.ToString(&quot;dd.MM.yyyy&quot;)&lt;/p&gt;
+        &lt;dl&gt;
+            &lt;dt&gt;Диагноз&lt;/dt&gt;&lt;dd&gt;@p.Diagnosis&lt;/dd&gt;
+            &lt;dt&gt;Бөлімше&lt;/dt&gt;&lt;dd&gt;@p.Department&lt;/dd&gt;
+        &lt;/dl&gt;
+        &lt;div class=&quot;pdoc&quot;&gt;&lt;span class=&quot;ava&quot;&gt;@Ui.Initial(p.Doctor)&lt;/span&gt;@p.Doctor&lt;/div&gt;
+    &lt;/article&gt;
+}
+&lt;/div&gt;
+</pre></section><section class="f"><h3><span>14</span>Pages/Task1.cshtml</h3><p>Бума: <b>Pages</b> · Жаңа: Razor Page - Empty.</p><pre>@page
+@inject DoctorWorkloadService Service
+@{
+    ViewData[&quot;Title&quot;] = &quot;1-тапсырма&quot;;
+    var method = Service.Task1_Method();
+    var query = Service.Task1_Query();
+    int scale = Service.MaxPatientCount();
+    var mCode = @&quot;var result = patients
+    .GroupBy(p =&gt; p.Doctor)
+    .Select(g =&gt; new DoctorLoad
+    {
+        Doctor = g.Key,
+        PatientCount = g.Count(),
+        Patients = g.Select(p =&gt; p.FullName).ToList()
+    })
+    .ToList();&quot;;
+    var qCode = @&quot;var result = from p in patients
+             group p by p.Doctor into g
+             select new DoctorLoad
+             {
+                 Doctor = g.Key,
+                 PatientCount = g.Count(),
+                 Patients = (from x in g
+                             select x.FullName).ToList()
+             };&quot;;
+}
+&lt;header class=&quot;phead&quot;&gt;
+    &lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;
+    &lt;div&gt;
+        &lt;span class=&quot;kicker&quot;&gt;GroupBy() · Count()&lt;/span&gt;
+        &lt;h1&gt;Әр дәрігердің қабылдаған пациенттер саны&lt;/h1&gt;
+        &lt;p class=&quot;lead&quot;&gt;Пациенттер дәрігер бойынша топталады, әр топтағы пациенттер саналады.&lt;/p&gt;
+    &lt;/div&gt;
+&lt;/header&gt;
+&lt;div class=&quot;duo&quot;&gt;
+    &lt;section class=&quot;lane&quot;&gt;&lt;h2&gt;Method Syntax&lt;/h2&gt;&lt;partial name=&quot;_Code&quot; model=&#x27;(&quot;DoctorWorkloadService.Task1_Method()&quot;, mCode)&#x27; /&gt;&lt;h3&gt;Нәтиже&lt;/h3&gt;&lt;partial name=&quot;_Bars&quot; model=&quot;new BarsVm { Items = method, Scale = scale }&quot; /&gt;&lt;/section&gt;
+    &lt;section class=&quot;lane&quot;&gt;&lt;h2&gt;Query Syntax&lt;/h2&gt;&lt;partial name=&quot;_Code&quot; model=&#x27;(&quot;DoctorWorkloadService.Task1_Query()&quot;, qCode)&#x27; /&gt;&lt;h3&gt;Нәтиже&lt;/h3&gt;&lt;partial name=&quot;_Bars&quot; model=&quot;new BarsVm { Items = query, Scale = scale }&quot; /&gt;&lt;/section&gt;
+&lt;/div&gt;
+&lt;div class=&quot;answer&quot;&gt;&lt;span&gt;Жауап&lt;/span&gt;@string.Join(&quot; · &quot;, method.Select(d =&gt; $&quot;{d.Doctor} — {d.PatientCount}&quot;))&lt;/div&gt;
+&lt;a class=&quot;next&quot; asp-page=&quot;/Task2&quot;&gt;Келесі: 2-тапсырма →&lt;/a&gt;
+</pre></section><section class="f"><h3><span>15</span>Pages/Task2.cshtml</h3><p>Бума: <b>Pages</b> · Жаңа: Razor Page - Empty.</p><pre>@page
+@inject DoctorWorkloadService Service
+@{
+    ViewData[&quot;Title&quot;] = &quot;2-тапсырма&quot;;
+    var max = Service.MaxPatientCount();
+    var method = Service.Task2_Method();
+    var query = Service.Task2_Query();
+    var mCode = @&quot;int max = patients
+    .GroupBy(p =&gt; p.Doctor)
+    .Max(g =&gt; g.Count());
+
+var result = patients
+    .GroupBy(p =&gt; p.Doctor)
+    .Where(g =&gt; g.Count() == max)
+    .Select(g =&gt; new DoctorLoad
+    {
+        Doctor = g.Key,
+        PatientCount = g.Count()
+    })
+    .ToList();&quot;;
+    var qCode = @&quot;var groups = from p in patients
+             group p by p.Doctor into g
+             select new DoctorLoad
+             {
+                 Doctor = g.Key,
+                 PatientCount = g.Count()
+             };
+
+int max = (from d in groups
+           select d.PatientCount).Max();
+
+var result = from d in groups
+             where d.PatientCount == max
+             select d;&quot;;
+}
+&lt;header class=&quot;phead&quot;&gt;
+    &lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;
+    &lt;div&gt;
+        &lt;span class=&quot;kicker&quot;&gt;Max()&lt;/span&gt;
+        &lt;h1&gt;Ең көп пациент қабылдаған дәрігер&lt;/h1&gt;
+        &lt;p class=&quot;lead&quot;&gt;&lt;code&gt;Max()&lt;/code&gt; ең үлкен санды табады — &lt;b&gt;@max&lt;/b&gt;. Нәтиже тең болғандықтан, екі дәрігер де көшбасшы.&lt;/p&gt;
+    &lt;/div&gt;
+&lt;/header&gt;
+&lt;div class=&quot;winners&quot;&gt;
+@foreach (var d in method)
+{
+    &lt;div class=&quot;winner&quot; style=&quot;--c:@Ui.Color(d.Doctor)&quot;&gt;
+        &lt;span class=&quot;crown&quot;&gt;♛&lt;/span&gt;
+        &lt;span class=&quot;ava big&quot;&gt;@Ui.Initial(d.Doctor)&lt;/span&gt;
+        &lt;b&gt;@d.Doctor&lt;/b&gt;
+        &lt;span class=&quot;score&quot;&gt;@d.PatientCount &lt;small&gt;пациент&lt;/small&gt;&lt;/span&gt;
+    &lt;/div&gt;
+}
+&lt;/div&gt;
+&lt;div class=&quot;duo&quot;&gt;
+    &lt;section class=&quot;lane&quot;&gt;&lt;h2&gt;Method Syntax&lt;/h2&gt;&lt;partial name=&quot;_Code&quot; model=&#x27;(&quot;DoctorWorkloadService.Task2_Method()&quot;, mCode)&#x27; /&gt;&lt;h3&gt;Нәтиже&lt;/h3&gt;&lt;partial name=&quot;_Bars&quot; model=&quot;new BarsVm { Items = method, Scale = max }&quot; /&gt;&lt;/section&gt;
+    &lt;section class=&quot;lane&quot;&gt;&lt;h2&gt;Query Syntax&lt;/h2&gt;&lt;partial name=&quot;_Code&quot; model=&#x27;(&quot;DoctorWorkloadService.Task2_Query()&quot;, qCode)&#x27; /&gt;&lt;h3&gt;Нәтиже&lt;/h3&gt;&lt;partial name=&quot;_Bars&quot; model=&quot;new BarsVm { Items = query, Scale = max }&quot; /&gt;&lt;/section&gt;
+&lt;/div&gt;
+&lt;div class=&quot;answer&quot;&gt;&lt;span&gt;Жауап&lt;/span&gt;Max = @max · @string.Join(&quot; және &quot;, method.Select(d =&gt; d.Doctor))&lt;/div&gt;
+&lt;a class=&quot;next&quot; asp-page=&quot;/Task3&quot;&gt;Келесі: 3-тапсырма →&lt;/a&gt;
+</pre></section><section class="f"><h3><span>16</span>Pages/Task3.cshtml</h3><p>Бума: <b>Pages</b> · Жаңа: Razor Page - Empty.</p><pre>@page
+@inject DoctorWorkloadService Service
+@{
+    ViewData[&quot;Title&quot;] = &quot;3-тапсырма&quot;;
+    int min = 2;
+    if (int.TryParse(Request.Query[&quot;min&quot;], out var m) &amp;&amp; m &gt;= 0 &amp;&amp; m &lt;= 10) min = m;
+    var method = Service.Task3_Method(min);
+    var query = Service.Task3_Query(min);
+    var all = Service.Task4_Method();
+    int scale = Math.Max(Service.MaxPatientCount(), min + 1);
+    var mCode = $@&quot;var result = patients
+    .GroupBy(p =&gt; p.Doctor)
+    .Where(g =&gt; g.Count() &gt; {min})
+    .Select(g =&gt; new DoctorLoad
+    {{
+        Doctor = g.Key,
+        PatientCount = g.Count()
+    }})
+    .ToList();&quot;;
+    var qCode = $@&quot;var result = from p in patients
+             group p by p.Doctor into g
+             where g.Count() &gt; {min}
+             select new DoctorLoad
+             {{
+                 Doctor = g.Key,
+                 PatientCount = g.Count()
+             }};&quot;;
+}
+&lt;header class=&quot;phead&quot;&gt;
+    &lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;
+    &lt;div&gt;
+        &lt;span class=&quot;kicker&quot;&gt;Where() · Count()&lt;/span&gt;
+        &lt;h1&gt;Пациент саны @min-ден жоғары дәрігерлер&lt;/h1&gt;
+        &lt;p class=&quot;lead&quot;&gt;Қызыл сызық — шек. Одан оңға шыққан дәрігерлер ғана нәтижеге кіреді. Тапсырмадағы шек — 2.&lt;/p&gt;
+    &lt;/div&gt;
+&lt;/header&gt;
+&lt;form method=&quot;get&quot; class=&quot;dial&quot;&gt;
+    &lt;span&gt;Шек:&lt;/span&gt;
+    @for (int i = 0; i &lt;= 3; i++)
+    {
+        &lt;button type=&quot;submit&quot; name=&quot;min&quot; value=&quot;@i&quot; class=&quot;@(i == min ? &quot;on&quot; : &quot;&quot;)&quot;&gt;&amp;gt; @i&lt;/button&gt;
+    }
+&lt;/form&gt;
+&lt;section class=&quot;lane wide&quot;&gt;
+    &lt;h2&gt;Барлық дәрігерлер және шек сызығы&lt;/h2&gt;
+    &lt;partial name=&quot;_Bars&quot; model=&quot;new BarsVm { Items = all, Scale = scale, Threshold = min }&quot; /&gt;
+&lt;/section&gt;
+&lt;div class=&quot;duo&quot;&gt;
+    &lt;section class=&quot;lane&quot;&gt;&lt;h2&gt;Method Syntax&lt;/h2&gt;&lt;partial name=&quot;_Code&quot; model=&#x27;(&quot;DoctorWorkloadService.Task3_Method(&quot; + min + &quot;)&quot;, mCode)&#x27; /&gt;&lt;h3&gt;Нәтиже&lt;/h3&gt;&lt;partial name=&quot;_Bars&quot; model=&quot;new BarsVm { Items = method, Scale = scale }&quot; /&gt;&lt;/section&gt;
+    &lt;section class=&quot;lane&quot;&gt;&lt;h2&gt;Query Syntax&lt;/h2&gt;&lt;partial name=&quot;_Code&quot; model=&#x27;(&quot;DoctorWorkloadService.Task3_Query(&quot; + min + &quot;)&quot;, qCode)&#x27; /&gt;&lt;h3&gt;Нәтиже&lt;/h3&gt;&lt;partial name=&quot;_Bars&quot; model=&quot;new BarsVm { Items = query, Scale = scale }&quot; /&gt;&lt;/section&gt;
+&lt;/div&gt;
+&lt;div class=&quot;answer&quot;&gt;&lt;span&gt;Жауап&lt;/span&gt;
+@if (method.Count == 0)
+{
+    @:Пациент саны @min-ден көп дәрігер жоқ — ең көп жүктеме @Service.MaxPatientCount() пациент.
+}
+else
+{
+    @string.Join(&quot; · &quot;, method.Select(d =&gt; $&quot;{d.Doctor} — {d.PatientCount}&quot;))
+}
+&lt;/div&gt;
+&lt;a class=&quot;next&quot; asp-page=&quot;/Task4&quot;&gt;Келесі: 4-тапсырма →&lt;/a&gt;
+</pre></section><section class="f"><h3><span>17</span>Pages/Task4.cshtml</h3><p>Бума: <b>Pages</b> · Жаңа: Razor Page - Empty.</p><pre>@page
+@inject DoctorWorkloadService Service
+@{
+    ViewData[&quot;Title&quot;] = &quot;4-тапсырма&quot;;
+    var method = Service.Task4_Method();
+    var query = Service.Task4_Query();
+    int scale = Service.MaxPatientCount();
+    // Подиум реті: 2-орын, 1-орын, 3-орын
+    var podium = new[] { 1, 0, 2 }.Where(i =&gt; i &lt; method.Count).Select(i =&gt; (Rank: i + 1, D: method[i])).ToList();
+    var mCode = @&quot;var result = patients
+    .GroupBy(p =&gt; p.Doctor)
+    .Select(g =&gt; new DoctorLoad
+    {
+        Doctor = g.Key,
+        PatientCount = g.Count(),
+        Patients = g.Select(p =&gt; p.FullName).ToList()
+    })
+    .OrderByDescending(d =&gt; d.PatientCount)
+    .ThenBy(d =&gt; d.Doctor)
+    .ToList();&quot;;
+    var qCode = @&quot;var result = from p in patients
+             group p by p.Doctor into g
+             orderby g.Count() descending, g.Key
+             select new DoctorLoad
+             {
+                 Doctor = g.Key,
+                 PatientCount = g.Count(),
+                 Patients = (from x in g
+                             select x.FullName).ToList()
+             };&quot;;
+}
+&lt;header class=&quot;phead&quot;&gt;
+    &lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;
+    &lt;div&gt;
+        &lt;span class=&quot;kicker&quot;&gt;OrderByDescending() · ThenBy()&lt;/span&gt;
+        &lt;h1&gt;Жұмыс жүктемесі бойынша рейтинг&lt;/h1&gt;
+        &lt;p class=&quot;lead&quot;&gt;Пациент саны бойынша кему ретімен сұрыпталады; саны тең болса — аты бойынша.&lt;/p&gt;
+    &lt;/div&gt;
+&lt;/header&gt;
+&lt;div class=&quot;podium&quot;&gt;
+@foreach (var (rank, d) in podium)
+{
+    &lt;div class=&quot;step r@(rank)&quot; style=&quot;--c:@Ui.Color(d.Doctor);--h:@(25 + d.PatientCount * 50 / scale + (rank == 1 ? 20 : 0))%&quot;&gt;
+        &lt;span class=&quot;ava big&quot;&gt;@Ui.Initial(d.Doctor)&lt;/span&gt;
+        &lt;b&gt;@Ui.Short(d.Doctor)&lt;/b&gt;
+        &lt;div class=&quot;block&quot;&gt;&lt;span&gt;@rank&lt;/span&gt;&lt;small&gt;@d.PatientCount пациент&lt;/small&gt;&lt;/div&gt;
+    &lt;/div&gt;
+}
+&lt;/div&gt;
+&lt;div class=&quot;duo&quot;&gt;
+    &lt;section class=&quot;lane&quot;&gt;&lt;h2&gt;Method Syntax&lt;/h2&gt;&lt;partial name=&quot;_Code&quot; model=&#x27;(&quot;DoctorWorkloadService.Task4_Method()&quot;, mCode)&#x27; /&gt;&lt;h3&gt;Нәтиже&lt;/h3&gt;&lt;partial name=&quot;_Bars&quot; model=&quot;new BarsVm { Items = method, Scale = scale }&quot; /&gt;&lt;/section&gt;
+    &lt;section class=&quot;lane&quot;&gt;&lt;h2&gt;Query Syntax&lt;/h2&gt;&lt;partial name=&quot;_Code&quot; model=&#x27;(&quot;DoctorWorkloadService.Task4_Query()&quot;, qCode)&#x27; /&gt;&lt;h3&gt;Нәтиже&lt;/h3&gt;&lt;partial name=&quot;_Bars&quot; model=&quot;new BarsVm { Items = query, Scale = scale }&quot; /&gt;&lt;/section&gt;
+&lt;/div&gt;
+&lt;div class=&quot;answer&quot;&gt;&lt;span&gt;Жауап&lt;/span&gt;@string.Join(&quot; → &quot;, method.Select((d, i) =&gt; $&quot;{i + 1}. {d.Doctor} ({d.PatientCount})&quot;))&lt;/div&gt;
+&lt;a class=&quot;next&quot; asp-page=&quot;/Requirements&quot;&gt;Келесі: талаптар →&lt;/a&gt;
+</pre></section><section class="f"><h3><span>18</span>Pages/Requirements.cshtml</h3><p>Бума: <b>Pages</b> · Жаңа: Razor Page - Empty.</p><pre>@page
+@{
+    ViewData[&quot;Title&quot;] = &quot;Талаптар&quot;;
+    var reqs = new (string Req, string Where)[]
+    {
+        (&quot;Барлық тапсырмалар C# тілінде орындалуы керек&quot;, &quot;ASP.NET Core Razor Pages (.NET 8). Логика: Services/DoctorWorkloadService.cs&quot;),
+        (&quot;LINQ сұраныстары Query Syntax және Method Syntax тәсілдерімен қолданылуы тиіс&quot;, &quot;Әр тапсырмада екі әдіс: Task1_Method() / Task1_Query() … Task4_Method() / Task4_Query()&quot;),
+        (&quot;Әр тапсырмада бастапқы деректер жиыны болуы керек&quot;, &quot;Data/PatientData.cs — 5 пациент (Пациенттер беті)&quot;),
+        (&quot;Нәтижелер консольге немесе Windows Forms интерфейсіне шығарылуы мүмкін&quot;, &quot;Нәтижелер сайт интерфейсіне шығарылады&quot;),
+        (&quot;Әр практикалық жұмыста кодтың орындалу нәтижесі көрсетілуі керек&quot;, &quot;Әр тапсырма бетінде код пен оның нақты нәтижесі қатар тұр&quot;),
+        (&quot;Медициналық деректер оқу мақсатында ойдан алынған болуы тиіс&quot;, &quot;Пациенттер мен дәрігерлер ойдан алынған&quot;)
+    };
+    var ops = new (string Op, string What, string Tasks)[]
+    {
+        (&quot;GroupBy() / group by&quot;, &quot;Пациенттерді дәрігер бойынша топтайды&quot;, &quot;1 · 2 · 3 · 4&quot;),
+        (&quot;Count()&quot;, &quot;Әр топтағы пациенттерді санайды&quot;, &quot;1 · 2 · 3 · 4&quot;),
+        (&quot;Max()&quot;, &quot;Ең үлкен пациент санын табады&quot;, &quot;2&quot;),
+        (&quot;OrderByDescending() / orderby … descending&quot;, &quot;Жүктеме бойынша кему ретімен сұрыптайды&quot;, &quot;4&quot;),
+        (&quot;Where() · Select() · ThenBy()&quot;, &quot;Сүзу, нәтижені құру, тең мәндерді реттеу&quot;, &quot;2 · 3 · 4&quot;)
+    };
+}
+&lt;header class=&quot;phead&quot;&gt;
+    &lt;span class=&quot;num&quot;&gt;✓&lt;/span&gt;
+    &lt;div&gt;
+        &lt;span class=&quot;kicker&quot;&gt;Студенттерге қойылатын жалпы талаптар&lt;/span&gt;
+        &lt;h1&gt;Барлық талап орындалды&lt;/h1&gt;
+        &lt;p class=&quot;lead&quot;&gt;@reqs.Count() талаптың @reqs.Count() орындалды.&lt;/p&gt;
+    &lt;/div&gt;
+&lt;/header&gt;
+&lt;div class=&quot;checks&quot;&gt;
+@foreach (var r in reqs)
+{
+    &lt;div class=&quot;check&quot;&gt;&lt;span class=&quot;tick&quot;&gt;✓&lt;/span&gt;&lt;div&gt;&lt;b&gt;@r.Req&lt;/b&gt;&lt;p&gt;@r.Where&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;
+}
+&lt;/div&gt;
+&lt;h2 class=&quot;sec&quot;&gt;Қолданылған LINQ операторлары&lt;/h2&gt;
+&lt;div class=&quot;opgrid&quot;&gt;
+@foreach (var o in ops)
+{
+    &lt;div class=&quot;opcard&quot;&gt;&lt;code&gt;@o.Op&lt;/code&gt;&lt;p&gt;@o.What&lt;/p&gt;&lt;small&gt;Тапсырма: @o.Tasks&lt;/small&gt;&lt;/div&gt;
+}
+&lt;/div&gt;
+&lt;h2 class=&quot;sec&quot;&gt;Қорытынды&lt;/h2&gt;
+&lt;div class=&quot;answer big&quot;&gt;&lt;span&gt;Қорытынды&lt;/span&gt;
+LINQ-тің &lt;code&gt;GroupBy()&lt;/code&gt; операторы пациенттерді дәрігер бойынша топтады, &lt;code&gt;Count()&lt;/code&gt; әр топтағы пациент санын есептеді,
+&lt;code&gt;Max()&lt;/code&gt; ең үлкен жүктемені тапты, ал &lt;code&gt;OrderByDescending()&lt;/code&gt; дәрігерлерді жүктеме бойынша кему ретімен орналастырды.
+Серік дәрігер мен Қасымова дәрігердің жүктемесі ең жоғары (2 пациент), 2-ден көп пациент қабылдаған дәрігер жоқ.
+Емхана басшылығы осындай сұраныстар арқылы дәрігерлер арасындағы жүктемені біркелкі бөле алады.
+&lt;/div&gt;
+</pre></section><section class="f"><h3><span>19</span>wwwroot/css/site.css</h3><p>Бума: <b>wwwroot/css</b> · Бар файлдың ішіндегісін толық ауыстырыңыз (дизайн).</p><pre>:root{--ink:#0d2b30;--bg:#eef7f5;--card:#fff;--deep:#062a30;--teal:#0f8a7e;--mint:#7cf0c8;--coral:#ff6b5b;--sun:#f5a623;--rule:#d5e6e2;--mono:&quot;JetBrains Mono&quot;,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,&quot;Segoe UI&quot;,system-ui,sans-serif;display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;letter-spacing:-.01em}
+h1{font-size:clamp(28px,4vw,48px);line-height:1.05;margin:6px 0 12px}
+h2{font-size:18px;margin:0 0 12px}
+h3{font-size:14px;margin:18px 0 10px;opacity:.7;font-family:Manrope;font-weight:800}
+code{font-family:var(--mono);font-size:.9em;background:#dff1ec;padding:1px 6px;border-radius:5px}
+a{color:var(--teal)}
+
+/* --- бүйір мәзір --- */
+.side{background:var(--deep);color:#cfe9e4;position:sticky;top:0;height:100vh;padding:24px 16px;display:flex;flex-direction:column;gap:24px}
+.logo{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;font:700 15px/1.15 Unbounded,sans-serif}
+.logo svg{width:44px;height:44px;flex:none}
+.side nav{display:grid;gap:4px}
+.side nav a{display:flex;align-items:center;gap:12px;color:#cfe9e4;text-decoration:none;padding:11px 12px;border-radius:12px;font-weight:600;transition:background .2s}
+.side nav a svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.side nav a:hover{background:#0c3d44}
+.side nav a.on{background:var(--mint);color:var(--deep)}
+.pulse{margin-top:auto;font:12px var(--mono);color:var(--mint)}
+.pulse svg{width:100%;height:40px;fill:none;stroke:var(--mint);stroke-width:2;stroke-dasharray:260;animation:draw 2.4s linear infinite}
+@keyframes draw{from{stroke-dashoffset:260}to{stroke-dashoffset:0}}
+
+main{padding:32px clamp(16px,4vw,48px) 24px;max-width:1300px;width:100%}
+footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--rule);font-size:13px;opacity:.7}
+
+/* --- hero + монитор --- */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center;margin-bottom:40px}
+.kicker{display:inline-block;font:600 13px var(--mono);color:var(--teal);background:#d3efe8;padding:4px 10px;border-radius:99px}
+.lead{font-size:18px;max-width:62ch}
+.ops{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.ops span{font:14px var(--mono);background:var(--deep);color:var(--mint);padding:6px 12px;border-radius:10px}
+.monitor{background:#041a1e;border-radius:24px;padding:18px 20px 20px;box-shadow:0 20px 50px -20px #062a30aa,inset 0 0 0 2px #0e3a40;color:#b7d8d2}
+.mtop{display:flex;align-items:center;gap:8px;font:12px var(--mono);letter-spacing:.04em}
+.rec{width:10px;height:10px;border-radius:50%;background:var(--coral);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.ecg{width:100%;height:110px;margin:8px 0;background:linear-gradient(#0d2e33 1px,transparent 1px) 0 0/100% 20px,linear-gradient(90deg,#0d2e33 1px,transparent 1px) 0 0/20px 100%;border-radius:10px}
+.ecg path{fill:none;stroke:var(--mint);stroke-width:3;stroke-linejoin:round;filter:drop-shadow(0 0 6px #7cf0c8);stroke-dasharray:1400;animation:ecg 3s linear infinite}
+@keyframes ecg{from{stroke-dashoffset:1400}to{stroke-dashoffset:0}}
+.vitals{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.v{border:1px solid #12393f;border-radius:14px;padding:10px 14px}
+.v small{font:11px var(--mono);opacity:.8;display:block}
+.v b{font:700 44px/1 var(--mono)}
+.v.g b{color:var(--mint)}.v.y b{color:var(--sun)}.v.r b{color:var(--coral)}.v.c b{color:#6fb8ff}
+
+.sec{font-size:22px;margin:40px 0 16px}
+
+/* --- дәрігер карточкалары --- */
+.docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px}
+.doc{position:relative;background:var(--card);border-radius:22px;padding:22px;text-align:center;box-shadow:0 1px 0 var(--rule),0 12px 30px -18px #0d2b3055;border-top:6px solid var(--c);transition:transform .25s}
+.doc:hover{transform:translateY(-4px)}
+.doc h3{font-family:Unbounded;opacity:1;font-size:16px;margin:10px 0}
+.ava{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--c,var(--teal));color:#fff;font:700 16px Unbounded,sans-serif;flex:none}
+.ava.big{width:64px;height:64px;font-size:26px;box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 20%,transparent)}
+.crown{position:absolute;top:10px;right:16px;font-size:26px;color:var(--sun)}
+.ring{--p:50;width:120px;height:120px;margin:8px auto 12px;border-radius:50%;display:grid;place-content:center;background:radial-gradient(closest-side,var(--card) 78%,transparent 80%),conic-gradient(var(--c) calc(var(--p)*1%),#e6f0ee 0)}
+.ring b{font:700 36px/1 Unbounded}.ring small{opacity:.7}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.chips em{font-style:normal;font-size:13px;background:#eef7f5;border:1px solid var(--rule);padding:3px 10px;border-radius:99px}
+.bars .chips{justify-content:flex-start}
+
+.tasks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
+.tcard{display:grid;gap:6px;text-decoration:none;color:var(--ink);background:var(--card);border-radius:20px;padding:20px;border:2px solid transparent;transition:.2s}
+.tcard span{font:700 30px Unbounded;color:var(--coral)}
+.tcard small{font-family:var(--mono);color:var(--teal)}
+.tcard:hover{border-color:var(--teal);transform:translateY(-3px)}
+
+/* --- тапсырма беттері --- */
+.phead{display:flex;gap:22px;align-items:flex-start;margin-bottom:28px}
+.num{flex:none;width:84px;height:84px;border-radius:26px;background:var(--coral);color:#fff;display:grid;place-items:center;font:700 40px Unbounded;transform:rotate(-6deg);box-shadow:0 14px 30px -12px var(--coral)}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:20px}
+.lane{background:var(--card);border-radius:22px;padding:20px;box-shadow:0 12px 30px -20px #0d2b3055}
+.lane.wide{margin-bottom:20px}
+.term{background:#071f24;border-radius:14px;overflow:hidden}
+.tbar{display:flex;align-items:center;gap:6px;padding:10px 12px;background:#0c2f35;color:#8fb9b2;font:12px var(--mono)}
+.tbar i{width:11px;height:11px;border-radius:50%;background:var(--coral)}.tbar i:nth-child(2){background:var(--sun)}.tbar i:nth-child(3){background:var(--mint)}
+.tbar span{margin-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.copy{margin-left:auto;background:transparent;border:1px solid #2b5a60;color:#cfe9e4;border-radius:8px;padding:4px 10px;font:12px var(--mono);cursor:pointer}
+.term pre{margin:0;padding:16px;overflow-x:auto;color:#d7efe9;font:13.5px/1.6 var(--mono);font-variant-ligatures:none}
+.term code{background:none;padding:0;font-size:inherit}
+
+/* --- бағаналы диаграмма --- */
+.bars{position:relative;display:grid;gap:14px}
+.brow{display:flex;gap:12px;align-items:flex-start;animation:rise .6s both;animation-delay:var(--d)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.bmain{flex:1}
+.bname{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.bname span{font:600 13px var(--mono);color:var(--teal)}
+.btrack{height:14px;background:#e6f0ee;border-radius:99px;margin-top:6px;overflow:hidden}
+.btrack i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 60%,#fff));animation:grow 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
+@keyframes grow{from{width:0!important}}
+.brow.dim{opacity:.35}
+.has-th{padding-top:18px}
+.th{position:absolute;top:-8px;bottom:-8px;border-left:3px dashed var(--coral);z-index:1}
+.th span{position:absolute;top:-6px;left:-30px;font:700 12px var(--mono);color:var(--coral);white-space:nowrap}
+.empty{text-align:center;padding:22px;border:2px dashed var(--rule);border-radius:16px;color:#5b7c79}
+.empty svg{width:140px;height:30px;stroke:var(--coral);stroke-width:3}
+.empty p{margin:6px 0 0;font-weight:600}
+
+.answer{margin:24px 0 12px;background:var(--deep);color:#e6fbf5;border-radius:20px;padding:18px 22px;font-size:17px;display:flex;flex-wrap:wrap;gap:12px;align-items:baseline}
+.answer span{font:700 12px var(--mono);background:var(--mint);color:var(--deep);padding:4px 10px;border-radius:99px}
+.answer code{background:#0f3d44;color:var(--mint)}
+.answer.big{display:block;line-height:1.7}.answer.big span{margin-right:8px}
+.next{display:inline-block;font-weight:800;text-decoration:none;padding:10px 0}
+
+/* 2-тапсырма */
+.winners{display:flex;flex-wrap:wrap;gap:18px;margin-bottom:22px}
+.winner{position:relative;flex:1 1 220px;display:grid;justify-items:center;gap:8px;padding:26px 20px 20px;background:var(--card);border-radius:22px;border:2px solid var(--sun);box-shadow:0 18px 40px -24px var(--sun)}
+.winner .crown{position:static;font-size:34px;line-height:1;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.score{font:700 34px Unbounded;color:var(--coral)}.score small{font:600 14px Manrope;color:var(--ink)}
+
+/* 3-тапсырма */
+.dial{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:20px;font-weight:800}
+.dial button{min-height:44px;min-width:64px;border-radius:14px;border:2px solid var(--rule);background:var(--card);font:700 15px var(--mono);color:var(--ink);cursor:pointer}
+.dial button.on{background:var(--coral);border-color:var(--coral);color:#fff}
+.dial button:focus-visible,.copy:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+
+/* 4-тапсырма подиум */
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:14px;height:360px;max-width:720px;margin:0 auto 28px}
+.step{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.step b{font-family:Unbounded;font-size:14px;text-align:center}
+.block{width:100%;height:var(--h);border-radius:18px 18px 6px 6px;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 70%,#062a30));color:#fff;display:flex;flex-direction:column;align-items:center;padding-top:14px;animation:up .9s cubic-bezier(.2,.8,.2,1) both}
+.block span{font:700 44px/1 Unbounded}.block small{font-weight:700;opacity:.9}
+.r1 .block{box-shadow:0 0 0 4px var(--sun)}
+@keyframes up{from{height:0}}
+
+/* пациенттер */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.pcard{background:var(--card);border-radius:20px;padding:18px;border-left:6px solid var(--c);box-shadow:0 12px 30px -22px #0d2b3055}
+.ptop{display:flex;justify-content:space-between;align-items:center}
+.pid{font:700 13px var(--mono);color:var(--teal)}
+.tag{font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;background:#e1efff;color:#2f5fb8}
+.tag.hot{background:#ffe3df;color:#c23a2b}
+.pcard h3{font-family:Unbounded;opacity:1;font-size:17px;margin:10px 0 4px}
+.meta{margin:0 0 10px;font-size:14px;opacity:.75}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 12px;font-size:14px}
+dt{opacity:.6}dd{margin:0;font-weight:700}
+.pdoc{display:flex;align-items:center;gap:10px;font-weight:700;border-top:1px solid var(--rule);padding-top:12px}
+
+/* талаптар */
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px}
+.check{display:flex;gap:14px;background:var(--card);border-radius:18px;padding:16px 18px}
+.tick{flex:none;width:36px;height:36px;border-radius:50%;background:var(--mint);color:var(--deep);display:grid;place-items:center;font-weight:800}
+.check p{margin:4px 0 0;font-size:14px;opacity:.75}
+.opgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.opcard{background:var(--deep);color:#d7efe9;border-radius:18px;padding:16px}
+.opcard code{background:none;color:var(--mint);padding:0;font-size:14px}
+.opcard p{margin:8px 0}.opcard small{color:var(--sun);font-family:var(--mono)}
+
+@media(max-width:900px){
+  body{grid-template-columns:minmax(0,1fr)}
+  .side{position:sticky;height:auto;flex-direction:row;align-items:center;padding:10px 14px;z-index:5;overflow-x:auto}
+  .logo span,.pulse{display:none}
+  .side nav{display:flex;gap:4px;flex:none}
+  .side nav a,.logo{flex:none}
+  .side nav a{white-space:nowrap;padding:9px 10px}
+  .hero{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){.phead{flex-direction:column}.num{width:64px;height:64px;font-size:30px}.podium{height:280px}.v b{font-size:34px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</pre></section><section class="f"><h3><span>20</span>Properties/launchSettings.json</h3><p>Бума: <b>Properties</b> · Бар файлды ауыстырыңыз (порт 5191).</p><pre>{
+  &quot;$schema&quot;: &quot;http://json.schemastore.org/launchsettings.json&quot;,
+  &quot;profiles&quot;: {
+    &quot;http&quot;: {
+      &quot;commandName&quot;: &quot;Project&quot;,
+      &quot;dotnetRunMessages&quot;: true,
+      &quot;launchBrowser&quot;: true,
+      &quot;applicationUrl&quot;: &quot;http://localhost:5191&quot;,
+      &quot;environmentVariables&quot;: {
+        &quot;ASPNETCORE_ENVIRONMENT&quot;: &quot;Development&quot;
+      }
+    }
+  }
+}
+</pre></section>
+
+<h2>6-қадам. Іске қосу</h2>
+<ol class="s">
+<li>Жоғарыдағы жасыл ▶ батырманың жанында <b>http</b> профилі таңдалғанын тексеріңіз.</li>
+<li><b>F5</b> басыңыз. Браузерде <code>http://localhost:5191</code> ашылады.</li>
+<li>Мәзір арқылы барлық беттерді ашып, скриншот алыңыз — бұл «кодтың орындалу нәтижесі».</li>
+</ol>
+<div class="box">Қате шықса: Build → <b>Rebuild Solution</b>. Жоба атауы <code>Practical4Web</code> емес болса, барлық файлдағы <code>Practical4Web</code> сөзін өз жобаңыздың атына ауыстырыңыз (Ctrl+Shift+H).</div>
+</body></html>
