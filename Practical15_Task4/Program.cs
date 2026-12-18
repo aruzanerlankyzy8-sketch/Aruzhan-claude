@@ -65,12 +65,12 @@ public class Program
         Console.WriteLine("=============================================");
         Console.WriteLine(" ДӘРІГЕРЛЕРДІҢ ЖҰМЫС ЖҮКТЕМЕСІН ЕСЕПТЕУ");
         Console.WriteLine("=============================================");
-        Console.WriteLine(" 1. Әр дәрігердің қабылдаған пациенттер саны");
+        Console.WriteLine(" 1. Әр дәрігердің пациенттер саны және қабылдау журналы");
         Console.WriteLine(" 2. Ең көп пациент қабылдаған дәрігер");
         Console.WriteLine(" 3. Пациент саны 2-ден жоғары дәрігерлер");
         Console.WriteLine(" 4. Дәрігерлерді жұмыс жүктемесі бойынша сұрыптау");
         Console.WriteLine(" 5. Пациент саны N-нен жоғары дәрігерлер");
-        Console.WriteLine(" 6. Дәрігердің пациенттерін көру");
+        Console.WriteLine(" 6. Бір дәрігердің қабылдаулары (күні, уақыты)");
         Console.WriteLine(" 7. Жұмыс жүктемесі бойынша статистика");
         Console.WriteLine(" ---- Деректер қоры ----");
         Console.WriteLine(" 8. Жаңа пациент тіркеу");
@@ -107,7 +107,59 @@ public class Program
         Console.WriteLine("[Method Syntax]");
         foreach (var d in method)
             Console.WriteLine($"  {d.Doctor,-20} — {d.Count} пациент");
+
+        Console.WriteLine();
+        PrintDoctorJournal(db);
     }
+
+    // Әр дәрігер кімді, қай күні, сағат нешеде қабылдағанын толық шығару
+    static void PrintDoctorJournal(ClinicContext db)
+    {
+        Console.WriteLine("=== Әр дәрігердің қабылдау журналы ===");
+
+        // Query Syntax: Doctors кестесінен әр дәрігердің пациенттерін күні бойынша аламыз
+        var journal =
+            from d in db.Doctors
+            orderby d.Patients.Count() descending, d.FullName
+            select new
+            {
+                d.FullName,
+                d.Specialization,
+                Visits = (from p in d.Patients
+                          orderby p.VisitDate
+                          select new { p.FullName, p.Age, p.Diagnosis, p.VisitDate, p.IsHospitalized })
+                         .ToList()
+            };
+
+        foreach (var d in journal.ToList())
+        {
+            Console.WriteLine();
+            Console.WriteLine($"{d.FullName} ({d.Specialization}) — барлығы {d.Visits.Count} пациент қабылдаған");
+            if (d.Visits.Count == 0)
+            {
+                Console.WriteLine("  Қабылдау болған жоқ.");
+                continue;
+            }
+            Console.WriteLine($"  {"№",2}  {"Күні",-10}  {"Апта күні",-9}  {"Уақыты",-6}  {"Пациент",-18}  {"Диагнозы",-18}");
+            int i = 1;
+            foreach (var v in d.Visits)
+                Console.WriteLine($"  {i++,2}  {v.VisitDate:dd.MM.yyyy}  {WeekDay(v.VisitDate),-9}  {v.VisitDate:HH:mm}   " +
+                                  $"{v.FullName,-18}  {v.Diagnosis,-18}" + (v.IsHospitalized ? "  (стационар)" : ""));
+            Console.WriteLine($"  Алғашқы қабылдау: {d.Visits.Min(v => v.VisitDate):dd.MM.yyyy HH:mm}, " +
+                              $"соңғы қабылдау: {d.Visits.Max(v => v.VisitDate):dd.MM.yyyy HH:mm}");
+        }
+    }
+
+    static string WeekDay(DateTime date) => date.DayOfWeek switch
+    {
+        DayOfWeek.Monday => "Дүйсенбі",
+        DayOfWeek.Tuesday => "Сейсенбі",
+        DayOfWeek.Wednesday => "Сәрсенбі",
+        DayOfWeek.Thursday => "Бейсенбі",
+        DayOfWeek.Friday => "Жұма",
+        DayOfWeek.Saturday => "Сенбі",
+        _ => "Жексенбі"
+    };
 
     // 2. Ең көп пациент қабылдаған дәрігер — Max(), OrderByDescending()
     static void TopDoctor(ClinicContext db)
@@ -228,8 +280,10 @@ public class Program
 
         var list = query.ToList();
         Console.WriteLine($"--- 6. {doctor.FullName} ({doctor.Specialization}): {list.Count} пациент ---");
+        int i = 1;
         foreach (var p in list)
-            Console.WriteLine($"  {p.FullName,-18} {p.Age,3} жас  {p.Diagnosis,-18} {p.VisitDate:dd.MM.yyyy}" +
+            Console.WriteLine($"  {i++,2}. {p.VisitDate:dd.MM.yyyy} {WeekDay(p.VisitDate),-9} {p.VisitDate:HH:mm}  " +
+                              $"{p.FullName,-18} {p.Age,3} жас  {p.Diagnosis,-18}" +
                               (p.IsHospitalized ? "  (стационар)" : ""));
     }
 
@@ -291,14 +345,15 @@ public class Program
         var doctor = ChooseDoctor(db);
         if (doctor == null) return;
 
-        Console.Write("Қабылдау күні (кк.аа.жжжж, бос қалдырсаңыз — бүгін): ");
+        Console.Write("Қабылдау күні мен уақыты (кк.аа.жжжж сс:мм, бос қалдырсаңыз — қазір): ");
         string dateText = (Console.ReadLine() ?? "").Trim();
-        DateTime visitDate = DateTime.Today;
+        DateTime now = DateTime.Now;
+        DateTime visitDate = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 0);
         if (dateText.Length > 0 &&
-            !DateTime.TryParseExact(dateText, "dd.MM.yyyy", CultureInfo.InvariantCulture,
-                DateTimeStyles.None, out visitDate))
+            !DateTime.TryParseExact(dateText, new[] { "dd.MM.yyyy HH:mm", "dd.MM.yyyy H:mm", "dd.MM.yyyy" },
+                CultureInfo.InvariantCulture, DateTimeStyles.None, out visitDate))
         {
-            Console.WriteLine("Күн форматы қате! Тіркеу тоқтатылды.");
+            Console.WriteLine("Күн форматы қате! Мысалы: 10.12.2026 14:30. Тіркеу тоқтатылды.");
             return;
         }
 
@@ -326,7 +381,7 @@ public class Program
         Console.WriteLine($"Пациент деректер қорына сақталды! Id = {patient.Id}");
         Console.WriteLine($"  {patient.FullName}, {patient.Age} жас, {patient.Gender}");
         Console.WriteLine($"  {patient.Diagnosis} — {patient.Department}, {doctor.FullName}");
-        Console.WriteLine($"  Қабылдау күні: {patient.VisitDate:dd.MM.yyyy}" +
+        Console.WriteLine($"  Қабылдау: {patient.VisitDate:dd.MM.yyyy} ({WeekDay(patient.VisitDate)}), {patient.VisitDate:HH:mm}" +
                           (patient.IsHospitalized ? ", стационар" : ", амбулатория"));
         Console.WriteLine($"  {doctor.FullName} жүктемесі енді: " +
                           $"{db.Patients.Count(p => p.DoctorId == doctor.Id)} пациент");
@@ -343,10 +398,10 @@ public class Program
 
         var list = query.ToList();
         Console.WriteLine($"--- 9. Пациенттер кестесі (Patients) — {list.Count} жазба ---");
-        Console.WriteLine($"  {"Id",3} {"Аты-жөні",-18} {"Жасы",4} {"Жынысы",-6} {"Диагнозы",-18} {"Дәрігер",-18} {"Күні",-10}");
+        Console.WriteLine($"  {"Id",3} {"Аты-жөні",-18} {"Жасы",4} {"Жынысы",-6} {"Диагнозы",-18} {"Дәрігер",-18} {"Күні мен уақыты",-16}");
         foreach (var p in list)
             Console.WriteLine($"  {p.Id,3} {p.FullName,-18} {p.Age,4} {p.Gender,-6} {p.Diagnosis,-18} " +
-                              $"{p.Doctor.FullName,-18} {p.VisitDate:dd.MM.yyyy}" +
+                              $"{p.Doctor.FullName,-18} {p.VisitDate:dd.MM.yyyy HH:mm}" +
                               (p.IsHospitalized ? "  стационар" : ""));
     }
 

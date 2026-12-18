@@ -38,7 +38,7 @@ footer{color:var(--mut);font-size:14px;padding:40px 0 48px}
 <div><span>Ахметов дәрігер</span><i style="width:67%"></i><b>2</b></div>
 <div><span>Қасымова дәрігер</span><i style="width:67%"></i><b>2</b></div></div>
 <div class="cards">
-<div class="c"><b>1. Әр дәрігердің пациенттер саны</b><span>Серік 3 · Қасымова 2 · Ахметов 2</span></div>
+<div class="c"><b>1. Әр дәрігердің пациенттер саны + журнал</b><span>Серік 3 · Қасымова 2 · Ахметов 2, әр қабылдаудың күні мен уақыты</span></div>
 <div class="c"><b>2. Ең көп пациент қабылдаған</b><span>Серік дәрігер (3)</span></div>
 <div class="c"><b>3. Пациенті 2-ден жоғары</b><span>Серік дәрігер (3)</span></div>
 <div class="c"><b>4. Жүктеме бойынша сұрыптау</b><span>Серік, Ахметов, Қасымова</span></div></div>
@@ -147,19 +147,19 @@ public static class SeedData
 
         db.Patients.AddRange(
             new Patient { FullName=&quot;Алиев Нұрлан&quot;, Age=45, Gender=&quot;Ер&quot;, Diagnosis=&quot;Қант диабеті&quot;,
-                Department=&quot;Эндокринология&quot;, VisitDate=new DateTime(2026,12,1), Doctor=serik, IsHospitalized=true },
+                Department=&quot;Эндокринология&quot;, VisitDate=new DateTime(2026,12,1,9,30,0), Doctor=serik, IsHospitalized=true },
             new Patient { FullName=&quot;Сейітова Айгүл&quot;, Age=32, Gender=&quot;Әйел&quot;, Diagnosis=&quot;Гипертония&quot;,
-                Department=&quot;Кардиология&quot;, VisitDate=new DateTime(2026,12,2), Doctor=kasymova, IsHospitalized=false },
+                Department=&quot;Кардиология&quot;, VisitDate=new DateTime(2026,12,2,10,15,0), Doctor=kasymova, IsHospitalized=false },
             new Patient { FullName=&quot;Омаров Данияр&quot;, Age=60, Gender=&quot;Ер&quot;, Diagnosis=&quot;Жүрек ауруы&quot;,
-                Department=&quot;Кардиология&quot;, VisitDate=new DateTime(2026,12,3), Doctor=kasymova, IsHospitalized=true },
+                Department=&quot;Кардиология&quot;, VisitDate=new DateTime(2026,12,3,14,0,0), Doctor=kasymova, IsHospitalized=true },
             new Patient { FullName=&quot;Мұратова Әлия&quot;, Age=25, Gender=&quot;Әйел&quot;, Diagnosis=&quot;Гастрит&quot;,
-                Department=&quot;Гастроэнтерология&quot;, VisitDate=new DateTime(2026,12,4), Doctor=akhmetov, IsHospitalized=false },
+                Department=&quot;Гастроэнтерология&quot;, VisitDate=new DateTime(2026,12,4,11,45,0), Doctor=akhmetov, IsHospitalized=false },
             new Patient { FullName=&quot;Беков Арман&quot;, Age=70, Gender=&quot;Ер&quot;, Diagnosis=&quot;Қант диабеті&quot;,
-                Department=&quot;Эндокринология&quot;, VisitDate=new DateTime(2026,12,5), Doctor=serik, IsHospitalized=true },
+                Department=&quot;Эндокринология&quot;, VisitDate=new DateTime(2026,12,5,9,0,0), Doctor=serik, IsHospitalized=true },
             new Patient { FullName=&quot;Жұмабаева Сәуле&quot;, Age=52, Gender=&quot;Әйел&quot;, Diagnosis=&quot;Қалқанша без ауруы&quot;,
-                Department=&quot;Эндокринология&quot;, VisitDate=new DateTime(2026,12,6), Doctor=serik, IsHospitalized=false },
+                Department=&quot;Эндокринология&quot;, VisitDate=new DateTime(2026,12,6,15,20,0), Doctor=serik, IsHospitalized=false },
             new Patient { FullName=&quot;Тоқтаров Бауыржан&quot;, Age=38, Gender=&quot;Ер&quot;, Diagnosis=&quot;Гастрит&quot;,
-                Department=&quot;Гастроэнтерология&quot;, VisitDate=new DateTime(2026,12,7), Doctor=akhmetov, IsHospitalized=false }
+                Department=&quot;Гастроэнтерология&quot;, VisitDate=new DateTime(2026,12,7,16,10,0), Doctor=akhmetov, IsHospitalized=false }
         );
 
         db.SaveChanges();
@@ -235,12 +235,12 @@ public class Program
         Console.WriteLine(&quot;=============================================&quot;);
         Console.WriteLine(&quot; ДӘРІГЕРЛЕРДІҢ ЖҰМЫС ЖҮКТЕМЕСІН ЕСЕПТЕУ&quot;);
         Console.WriteLine(&quot;=============================================&quot;);
-        Console.WriteLine(&quot; 1. Әр дәрігердің қабылдаған пациенттер саны&quot;);
+        Console.WriteLine(&quot; 1. Әр дәрігердің пациенттер саны және қабылдау журналы&quot;);
         Console.WriteLine(&quot; 2. Ең көп пациент қабылдаған дәрігер&quot;);
         Console.WriteLine(&quot; 3. Пациент саны 2-ден жоғары дәрігерлер&quot;);
         Console.WriteLine(&quot; 4. Дәрігерлерді жұмыс жүктемесі бойынша сұрыптау&quot;);
         Console.WriteLine(&quot; 5. Пациент саны N-нен жоғары дәрігерлер&quot;);
-        Console.WriteLine(&quot; 6. Дәрігердің пациенттерін көру&quot;);
+        Console.WriteLine(&quot; 6. Бір дәрігердің қабылдаулары (күні, уақыты)&quot;);
         Console.WriteLine(&quot; 7. Жұмыс жүктемесі бойынша статистика&quot;);
         Console.WriteLine(&quot; ---- Деректер қоры ----&quot;);
         Console.WriteLine(&quot; 8. Жаңа пациент тіркеу&quot;);
@@ -277,7 +277,59 @@ public class Program
         Console.WriteLine(&quot;[Method Syntax]&quot;);
         foreach (var d in method)
             Console.WriteLine($&quot;  {d.Doctor,-20} — {d.Count} пациент&quot;);
+
+        Console.WriteLine();
+        PrintDoctorJournal(db);
     }
+
+    // Әр дәрігер кімді, қай күні, сағат нешеде қабылдағанын толық шығару
+    static void PrintDoctorJournal(ClinicContext db)
+    {
+        Console.WriteLine(&quot;=== Әр дәрігердің қабылдау журналы ===&quot;);
+
+        // Query Syntax: Doctors кестесінен әр дәрігердің пациенттерін күні бойынша аламыз
+        var journal =
+            from d in db.Doctors
+            orderby d.Patients.Count() descending, d.FullName
+            select new
+            {
+                d.FullName,
+                d.Specialization,
+                Visits = (from p in d.Patients
+                          orderby p.VisitDate
+                          select new { p.FullName, p.Age, p.Diagnosis, p.VisitDate, p.IsHospitalized })
+                         .ToList()
+            };
+
+        foreach (var d in journal.ToList())
+        {
+            Console.WriteLine();
+            Console.WriteLine($&quot;{d.FullName} ({d.Specialization}) — барлығы {d.Visits.Count} пациент қабылдаған&quot;);
+            if (d.Visits.Count == 0)
+            {
+                Console.WriteLine(&quot;  Қабылдау болған жоқ.&quot;);
+                continue;
+            }
+            Console.WriteLine($&quot;  {&quot;№&quot;,2}  {&quot;Күні&quot;,-10}  {&quot;Апта күні&quot;,-9}  {&quot;Уақыты&quot;,-6}  {&quot;Пациент&quot;,-18}  {&quot;Диагнозы&quot;,-18}&quot;);
+            int i = 1;
+            foreach (var v in d.Visits)
+                Console.WriteLine($&quot;  {i++,2}  {v.VisitDate:dd.MM.yyyy}  {WeekDay(v.VisitDate),-9}  {v.VisitDate:HH:mm}   &quot; +
+                                  $&quot;{v.FullName,-18}  {v.Diagnosis,-18}&quot; + (v.IsHospitalized ? &quot;  (стационар)&quot; : &quot;&quot;));
+            Console.WriteLine($&quot;  Алғашқы қабылдау: {d.Visits.Min(v =&gt; v.VisitDate):dd.MM.yyyy HH:mm}, &quot; +
+                              $&quot;соңғы қабылдау: {d.Visits.Max(v =&gt; v.VisitDate):dd.MM.yyyy HH:mm}&quot;);
+        }
+    }
+
+    static string WeekDay(DateTime date) =&gt; date.DayOfWeek switch
+    {
+        DayOfWeek.Monday =&gt; &quot;Дүйсенбі&quot;,
+        DayOfWeek.Tuesday =&gt; &quot;Сейсенбі&quot;,
+        DayOfWeek.Wednesday =&gt; &quot;Сәрсенбі&quot;,
+        DayOfWeek.Thursday =&gt; &quot;Бейсенбі&quot;,
+        DayOfWeek.Friday =&gt; &quot;Жұма&quot;,
+        DayOfWeek.Saturday =&gt; &quot;Сенбі&quot;,
+        _ =&gt; &quot;Жексенбі&quot;
+    };
 
     // 2. Ең көп пациент қабылдаған дәрігер — Max(), OrderByDescending()
     static void TopDoctor(ClinicContext db)
@@ -398,8 +450,10 @@ public class Program
 
         var list = query.ToList();
         Console.WriteLine($&quot;--- 6. {doctor.FullName} ({doctor.Specialization}): {list.Count} пациент ---&quot;);
+        int i = 1;
         foreach (var p in list)
-            Console.WriteLine($&quot;  {p.FullName,-18} {p.Age,3} жас  {p.Diagnosis,-18} {p.VisitDate:dd.MM.yyyy}&quot; +
+            Console.WriteLine($&quot;  {i++,2}. {p.VisitDate:dd.MM.yyyy} {WeekDay(p.VisitDate),-9} {p.VisitDate:HH:mm}  &quot; +
+                              $&quot;{p.FullName,-18} {p.Age,3} жас  {p.Diagnosis,-18}&quot; +
                               (p.IsHospitalized ? &quot;  (стационар)&quot; : &quot;&quot;));
     }
 
@@ -461,14 +515,15 @@ public class Program
         var doctor = ChooseDoctor(db);
         if (doctor == null) return;
 
-        Console.Write(&quot;Қабылдау күні (кк.аа.жжжж, бос қалдырсаңыз — бүгін): &quot;);
+        Console.Write(&quot;Қабылдау күні мен уақыты (кк.аа.жжжж сс:мм, бос қалдырсаңыз — қазір): &quot;);
         string dateText = (Console.ReadLine() ?? &quot;&quot;).Trim();
-        DateTime visitDate = DateTime.Today;
+        DateTime now = DateTime.Now;
+        DateTime visitDate = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 0);
         if (dateText.Length &gt; 0 &amp;&amp;
-            !DateTime.TryParseExact(dateText, &quot;dd.MM.yyyy&quot;, CultureInfo.InvariantCulture,
-                DateTimeStyles.None, out visitDate))
+            !DateTime.TryParseExact(dateText, new[] { &quot;dd.MM.yyyy HH:mm&quot;, &quot;dd.MM.yyyy H:mm&quot;, &quot;dd.MM.yyyy&quot; },
+                CultureInfo.InvariantCulture, DateTimeStyles.None, out visitDate))
         {
-            Console.WriteLine(&quot;Күн форматы қате! Тіркеу тоқтатылды.&quot;);
+            Console.WriteLine(&quot;Күн форматы қате! Мысалы: 10.12.2026 14:30. Тіркеу тоқтатылды.&quot;);
             return;
         }
 
@@ -496,7 +551,7 @@ public class Program
         Console.WriteLine($&quot;Пациент деректер қорына сақталды! Id = {patient.Id}&quot;);
         Console.WriteLine($&quot;  {patient.FullName}, {patient.Age} жас, {patient.Gender}&quot;);
         Console.WriteLine($&quot;  {patient.Diagnosis} — {patient.Department}, {doctor.FullName}&quot;);
-        Console.WriteLine($&quot;  Қабылдау күні: {patient.VisitDate:dd.MM.yyyy}&quot; +
+        Console.WriteLine($&quot;  Қабылдау: {patient.VisitDate:dd.MM.yyyy} ({WeekDay(patient.VisitDate)}), {patient.VisitDate:HH:mm}&quot; +
                           (patient.IsHospitalized ? &quot;, стационар&quot; : &quot;, амбулатория&quot;));
         Console.WriteLine($&quot;  {doctor.FullName} жүктемесі енді: &quot; +
                           $&quot;{db.Patients.Count(p =&gt; p.DoctorId == doctor.Id)} пациент&quot;);
@@ -513,10 +568,10 @@ public class Program
 
         var list = query.ToList();
         Console.WriteLine($&quot;--- 9. Пациенттер кестесі (Patients) — {list.Count} жазба ---&quot;);
-        Console.WriteLine($&quot;  {&quot;Id&quot;,3} {&quot;Аты-жөні&quot;,-18} {&quot;Жасы&quot;,4} {&quot;Жынысы&quot;,-6} {&quot;Диагнозы&quot;,-18} {&quot;Дәрігер&quot;,-18} {&quot;Күні&quot;,-10}&quot;);
+        Console.WriteLine($&quot;  {&quot;Id&quot;,3} {&quot;Аты-жөні&quot;,-18} {&quot;Жасы&quot;,4} {&quot;Жынысы&quot;,-6} {&quot;Диагнозы&quot;,-18} {&quot;Дәрігер&quot;,-18} {&quot;Күні мен уақыты&quot;,-16}&quot;);
         foreach (var p in list)
             Console.WriteLine($&quot;  {p.Id,3} {p.FullName,-18} {p.Age,4} {p.Gender,-6} {p.Diagnosis,-18} &quot; +
-                              $&quot;{p.Doctor.FullName,-18} {p.VisitDate:dd.MM.yyyy}&quot; +
+                              $&quot;{p.Doctor.FullName,-18} {p.VisitDate:dd.MM.yyyy HH:mm}&quot; +
                               (p.IsHospitalized ? &quot;  стационар&quot; : &quot;&quot;));
     }
 
@@ -648,72 +703,16 @@ public class Program
     }
 }
 </pre>
-<h2 id="output">Консоль нәтижесі (11 → 9 → 1 → 3 → 0)</h2>
+<h2 id="output">Консоль нәтижесі (1 — қабылдау журналы → 6 → 0)</h2>
 <pre>=============================================
  ДӘРІГЕРЛЕРДІҢ ЖҰМЫС ЖҮКТЕМЕСІН ЕСЕПТЕУ
 =============================================
- 1. Әр дәрігердің қабылдаған пациенттер саны
+ 1. Әр дәрігердің пациенттер саны және қабылдау журналы
  2. Ең көп пациент қабылдаған дәрігер
  3. Пациент саны 2-ден жоғары дәрігерлер
  4. Дәрігерлерді жұмыс жүктемесі бойынша сұрыптау
  5. Пациент саны N-нен жоғары дәрігерлер
- 6. Дәрігердің пациенттерін көру
- 7. Жұмыс жүктемесі бойынша статистика
- ---- Деректер қоры ----
- 8. Жаңа пациент тіркеу
- 9. Пациенттер кестесі
- 10. Жаңа дәрігер тіркеу
- 11. Дәрігерлер кестесі
- 12. Пациентті өшіру
- 0. Бағдарламадан шығу
----------------------------------------------
- Тапсырма нөмірін таңдаңыз: 
---- 11. Дәрігерлер кестесі (Doctors) — 3 жазба ---
-   Id Аты-жөні             Мамандығы         Өтілі  Пациент
-    1 Серік дәрігер        Эндокринолог       12 ж        3
-    2 Қасымова дәрігер     Кардиолог          15 ж        2
-    3 Ахметов дәрігер      Гастроэнтеролог     8 ж        2
-
-Жалғастыру үшін Enter басыңыз...
-=============================================
- ДӘРІГЕРЛЕРДІҢ ЖҰМЫС ЖҮКТЕМЕСІН ЕСЕПТЕУ
-=============================================
- 1. Әр дәрігердің қабылдаған пациенттер саны
- 2. Ең көп пациент қабылдаған дәрігер
- 3. Пациент саны 2-ден жоғары дәрігерлер
- 4. Дәрігерлерді жұмыс жүктемесі бойынша сұрыптау
- 5. Пациент саны N-нен жоғары дәрігерлер
- 6. Дәрігердің пациенттерін көру
- 7. Жұмыс жүктемесі бойынша статистика
- ---- Деректер қоры ----
- 8. Жаңа пациент тіркеу
- 9. Пациенттер кестесі
- 10. Жаңа дәрігер тіркеу
- 11. Дәрігерлер кестесі
- 12. Пациентті өшіру
- 0. Бағдарламадан шығу
----------------------------------------------
- Тапсырма нөмірін таңдаңыз: 
---- 9. Пациенттер кестесі (Patients) — 7 жазба ---
-   Id Аты-жөні           Жасы Жынысы Диагнозы           Дәрігер            Күні      
-    1 Алиев Нұрлан         45 Ер     Қант диабеті       Серік дәрігер      01.12.2026  стационар
-    2 Сейітова Айгүл       32 Әйел   Гипертония         Қасымова дәрігер   02.12.2026
-    3 Омаров Данияр        60 Ер     Жүрек ауруы        Қасымова дәрігер   03.12.2026  стационар
-    4 Мұратова Әлия        25 Әйел   Гастрит            Ахметов дәрігер    04.12.2026
-    5 Беков Арман          70 Ер     Қант диабеті       Серік дәрігер      05.12.2026  стационар
-    6 Жұмабаева Сәуле      52 Әйел   Қалқанша без ауруы Серік дәрігер      06.12.2026
-    7 Тоқтаров Бауыржан    38 Ер     Гастрит            Ахметов дәрігер    07.12.2026
-
-Жалғастыру үшін Enter басыңыз...
-=============================================
- ДӘРІГЕРЛЕРДІҢ ЖҰМЫС ЖҮКТЕМЕСІН ЕСЕПТЕУ
-=============================================
- 1. Әр дәрігердің қабылдаған пациенттер саны
- 2. Ең көп пациент қабылдаған дәрігер
- 3. Пациент саны 2-ден жоғары дәрігерлер
- 4. Дәрігерлерді жұмыс жүктемесі бойынша сұрыптау
- 5. Пациент саны N-нен жоғары дәрігерлер
- 6. Дәрігердің пациенттерін көру
+ 6. Бір дәрігердің қабылдаулары (күні, уақыты)
  7. Жұмыс жүктемесі бойынша статистика
  ---- Деректер қоры ----
  8. Жаңа пациент тіркеу
@@ -734,16 +733,37 @@ public class Program
   Серік дәрігер        — 3 пациент
   Қасымова дәрігер     — 2 пациент
 
+=== Әр дәрігердің қабылдау журналы ===
+
+Серік дәрігер (Эндокринолог) — барлығы 3 пациент қабылдаған
+   №  Күні        Апта күні  Уақыты  Пациент             Диагнозы          
+   1  01.12.2026  Сейсенбі   09:30   Алиев Нұрлан        Қант диабеті        (стационар)
+   2  05.12.2026  Сенбі      09:00   Беков Арман         Қант диабеті        (стационар)
+   3  06.12.2026  Жексенбі   15:20   Жұмабаева Сәуле     Қалқанша без ауруы
+  Алғашқы қабылдау: 01.12.2026 09:30, соңғы қабылдау: 06.12.2026 15:20
+
+Ахметов дәрігер (Гастроэнтеролог) — барлығы 2 пациент қабылдаған
+   №  Күні        Апта күні  Уақыты  Пациент             Диагнозы          
+   1  04.12.2026  Жұма       11:45   Мұратова Әлия       Гастрит           
+   2  07.12.2026  Дүйсенбі   16:10   Тоқтаров Бауыржан   Гастрит           
+  Алғашқы қабылдау: 04.12.2026 11:45, соңғы қабылдау: 07.12.2026 16:10
+
+Қасымова дәрігер (Кардиолог) — барлығы 2 пациент қабылдаған
+   №  Күні        Апта күні  Уақыты  Пациент             Диагнозы          
+   1  02.12.2026  Сәрсенбі   10:15   Сейітова Айгүл      Гипертония        
+   2  03.12.2026  Бейсенбі   14:00   Омаров Данияр       Жүрек ауруы         (стационар)
+  Алғашқы қабылдау: 02.12.2026 10:15, соңғы қабылдау: 03.12.2026 14:00
+
 Жалғастыру үшін Enter басыңыз...
 =============================================
  ДӘРІГЕРЛЕРДІҢ ЖҰМЫС ЖҮКТЕМЕСІН ЕСЕПТЕУ
 =============================================
- 1. Әр дәрігердің қабылдаған пациенттер саны
+ 1. Әр дәрігердің пациенттер саны және қабылдау журналы
  2. Ең көп пациент қабылдаған дәрігер
  3. Пациент саны 2-ден жоғары дәрігерлер
  4. Дәрігерлерді жұмыс жүктемесі бойынша сұрыптау
  5. Пациент саны N-нен жоғары дәрігерлер
- 6. Дәрігердің пациенттерін көру
+ 6. Бір дәрігердің қабылдаулары (күні, уақыты)
  7. Жұмыс жүктемесі бойынша статистика
  ---- Деректер қоры ----
  8. Жаңа пациент тіркеу
@@ -754,21 +774,25 @@ public class Program
  0. Бағдарламадан шығу
 ---------------------------------------------
  Тапсырма нөмірін таңдаңыз: 
---- 3. Пациент саны 2-ден жоғары дәрігерлер ---
-[Query Syntax]  табылды: 1
-[Method Syntax] табылды: 1
-  Серік дәрігер — 3 пациент
+Дәрігерлер:
+  1. Серік дәрігер (Эндокринолог)
+  2. Қасымова дәрігер (Кардиолог)
+  3. Ахметов дәрігер (Гастроэнтеролог)
+Дәрігер нөмірін немесе тегін енгізіңіз: --- 6. Серік дәрігер (Эндокринолог): 3 пациент ---
+   1. 01.12.2026 Сейсенбі  09:30  Алиев Нұрлан        45 жас  Қант диабеті        (стационар)
+   2. 05.12.2026 Сенбі     09:00  Беков Арман         70 жас  Қант диабеті        (стационар)
+   3. 06.12.2026 Жексенбі  15:20  Жұмабаева Сәуле     52 жас  Қалқанша без ауруы
 
 Жалғастыру үшін Enter басыңыз...
 =============================================
  ДӘРІГЕРЛЕРДІҢ ЖҰМЫС ЖҮКТЕМЕСІН ЕСЕПТЕУ
 =============================================
- 1. Әр дәрігердің қабылдаған пациенттер саны
+ 1. Әр дәрігердің пациенттер саны және қабылдау журналы
  2. Ең көп пациент қабылдаған дәрігер
  3. Пациент саны 2-ден жоғары дәрігерлер
  4. Дәрігерлерді жұмыс жүктемесі бойынша сұрыптау
  5. Пациент саны N-нен жоғары дәрігерлер
- 6. Дәрігердің пациенттерін көру
+ 6. Бір дәрігердің қабылдаулары (күні, уақыты)
  7. Жұмыс жүктемесі бойынша статистика
  ---- Деректер қоры ----
  8. Жаңа пациент тіркеу
