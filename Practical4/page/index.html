@@ -49,7 +49,7 @@ table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--ru
 <h1>4-практикалық жұмыс. Дәрігерлердің жұмыс жүктемесін есептеу</h1>
 <p class="sub">Серік дәрігер мен Қасымова дәрігер екі-екіден пациент қабылдап, жүктемесі ең көп дәрігерлер болды. Ахметов дәрігерде 1 пациент бар. 2-ден көп пациент қабылдаған дәрігер жоқ.</p>
 </header>
-<nav><a href="#task">Тапсырма</a><a href="#data">Деректер</a><a href="#answers">Жауаптар</a><a href="#code">Код</a><a href="#output">Нәтиже</a><a href="#conclusion">Қорытынды</a></nav>
+<nav><a href="#task">Тапсырма</a><a href="#data">Деректер</a><a href="#answers">Жауаптар</a><a href="#code">Код</a><a href="#output">Нәтиже</a><a href="#req">Талаптар</a><a href="#conclusion">Қорытынды</a></nav>
 
 <section class="top">
 <div>
@@ -73,7 +73,7 @@ table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--ru
 <li>Пациент саны 2-ден жоғары дәрігерлерді шығарыңыз.</li>
 <li>Дәрігерлерді жұмыс жүктемесі бойынша сұрыптаңыз.</li>
 </ol>
-<p class="ops">Қолданылатын LINQ операторлары: <code>GroupBy()</code> <code>Count()</code> <code>Max()</code> <code>OrderByDescending()</code>. Әр тапсырма екі тәсілмен жазылды: Method Syntax және Query Syntax.</p>
+<p class="ops">Қолданылатын LINQ операторлары: <code>GroupBy()</code> <code>Count()</code> <code>Max()</code> <code>OrderByDescending()</code>. Талапқа сай әр тапсырма екі тәсілмен жазылды: Method Syntax және Query Syntax. Нәтижелер консольге шығарылады.</p>
 </section>
 
 <section id="data">
@@ -99,6 +99,8 @@ table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--ru
 <pre><code id="src">// 4-практикалық жұмыс. Дәрігерлердің жұмыс жүктемесін есептеу
 // Мақсаты: Емхана дәрігерлерінің қабылдаған пациенттер санын анықтау.
 // LINQ операторлары: GroupBy(), Count(), Max(), OrderByDescending()
+// Әр тапсырма Method Syntax және Query Syntax тәсілдерімен орындалған.
+// Нәтижелер консольге шығарылады.
 
 using System;
 using System.Collections.Generic;
@@ -125,6 +127,7 @@ class Program
         Console.OutputEncoding = Encoding.UTF8;
 
         // Бастапқы деректер жиыны
+        // (Медициналық деректер оқу мақсатында ойдан алынған)
         List&lt;Patient&gt; patients = new List&lt;Patient&gt;
         {
             new Patient { Id=1, FullName=&quot;Алиев Нұрлан&quot;, Age=45, Gender=&quot;Ер&quot;, Diagnosis=&quot;Қант диабеті&quot;,
@@ -209,12 +212,19 @@ class Program
                                 where g.Count() &gt; 2
                                 select new { Doctor = g.Key, Count = g.Count() }).ToList();
 
+        Console.WriteLine(&quot;   (Method Syntax)&quot;);
         if (busyDoctors.Any())
             foreach (var d in busyDoctors)
                 Console.WriteLine($&quot;   {d.Doctor} — {d.Count} пациент&quot;);
         else
-            Console.WriteLine(&quot;   Мұндай дәрігер жоқ (ең көбі — 2 пациент). &quot; +
-                              $&quot;Query Syntax нәтижесі де: {busyDoctorsQuery.Count} дәрігер.&quot;);
+            Console.WriteLine(&quot;   Мұндай дәрігер жоқ (ең көбі — 2 пациент).&quot;);
+
+        Console.WriteLine(&quot;   (Query Syntax)&quot;);
+        if (busyDoctorsQuery.Any())
+            foreach (var d in busyDoctorsQuery)
+                Console.WriteLine($&quot;   {d.Doctor} — {d.Count} пациент&quot;);
+        else
+            Console.WriteLine(&quot;   Мұндай дәрігер жоқ (ең көбі — 2 пациент).&quot;);
 
         // Қосымша: 2 және одан көп (&gt;= 2) пациенті бар дәрігерлер
         Console.WriteLine(&quot;   Қосымша — 2 және одан көп (&gt;= 2) пациенті бар дәрігерлер:&quot;);
@@ -285,7 +295,10 @@ class Program
    Қасымова дәрігер — 2 пациент
 
 3. Пациент саны 2-ден жоғары (&gt; 2) дәрігерлер:
-   Мұндай дәрігер жоқ (ең көбі — 2 пациент). Query Syntax нәтижесі де: 0 дәрігер.
+   (Method Syntax)
+   Мұндай дәрігер жоқ (ең көбі — 2 пациент).
+   (Query Syntax)
+   Мұндай дәрігер жоқ (ең көбі — 2 пациент).
    Қосымша — 2 және одан көп (&gt;= 2) пациенті бар дәрігерлер:
    Серік дәрігер — 2 пациент
    Қасымова дәрігер — 2 пациент
@@ -301,6 +314,20 @@ class Program
    3. Ахметов дәрігер      — 1 пациент
 
 Бағдарлама аяқталды. Шығу үшін Enter басыңыз...</code></pre>
+</section>
+
+<section id="req">
+<h2>Студенттерге қойылатын жалпы талаптардың орындалуы</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Талап</th><th>Орындалуы</th><th>Қайда көрінеді</th></tr></thead>
+<tbody>
+<tr><td>Барлық тапсырмалар C# тілінде орындалуы керек</td><td>✓ Орындалды</td><td>Program.cs — C# (.NET 8) консольдік қосымшасы</td></tr>
+<tr><td>LINQ сұраныстары Query Syntax және Method Syntax тәсілдерімен қолданылуы тиіс</td><td>✓ Орындалды</td><td>1–4 тапсырманың әрқайсысы екі тәсілмен жазылған: <code>patients.GroupBy(...)</code> және <code>from p in patients group p by ...</code></td></tr>
+<tr><td>Әр тапсырмада бастапқы деректер жиыны болуы керек</td><td>✓ Орындалды</td><td><code>List&lt;Patient&gt; patients</code> — 5 пациент (кодта және «Бастапқы деректер» кестесінде)</td></tr>
+<tr><td>Нәтижелер консольге немесе Windows Forms интерфейсіне шығарылуы мүмкін</td><td>✓ Консольге</td><td><code>Console.WriteLine</code>, қазақ әріптері үшін <code>Console.OutputEncoding = Encoding.UTF8</code></td></tr>
+<tr><td>Әр практикалық жұмыста кодтың орындалу нәтижесі көрсетілуі керек</td><td>✓ Орындалды</td><td>«Консольдегі нәтиже» бөлімі — кодты нақты іске қосып алынған мәтін</td></tr>
+<tr><td>Медициналық деректер оқу мақсатында ойдан алынған болуы тиіс</td><td>✓ Орындалды</td><td>Пациенттер мен дәрігерлер ойдан алынған (кодта түсініктеме ретінде жазылған)</td></tr>
+</tbody></table></div>
 </section>
 
 <section id="conclusion">

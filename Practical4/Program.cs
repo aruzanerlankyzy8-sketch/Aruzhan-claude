@@ -1,6 +1,8 @@
 // 4-практикалық жұмыс. Дәрігерлердің жұмыс жүктемесін есептеу
 // Мақсаты: Емхана дәрігерлерінің қабылдаған пациенттер санын анықтау.
 // LINQ операторлары: GroupBy(), Count(), Max(), OrderByDescending()
+// Әр тапсырма Method Syntax және Query Syntax тәсілдерімен орындалған.
+// Нәтижелер консольге шығарылады.
 
 using System;
 using System.Collections.Generic;
@@ -27,6 +29,7 @@ class Program
         Console.OutputEncoding = Encoding.UTF8;
 
         // Бастапқы деректер жиыны
+        // (Медициналық деректер оқу мақсатында ойдан алынған)
         List<Patient> patients = new List<Patient>
         {
             new Patient { Id=1, FullName="Алиев Нұрлан", Age=45, Gender="Ер", Diagnosis="Қант диабеті",
@@ -111,12 +114,19 @@ class Program
                                 where g.Count() > 2
                                 select new { Doctor = g.Key, Count = g.Count() }).ToList();
 
+        Console.WriteLine("   (Method Syntax)");
         if (busyDoctors.Any())
             foreach (var d in busyDoctors)
                 Console.WriteLine($"   {d.Doctor} — {d.Count} пациент");
         else
-            Console.WriteLine("   Мұндай дәрігер жоқ (ең көбі — 2 пациент). " +
-                              $"Query Syntax нәтижесі де: {busyDoctorsQuery.Count} дәрігер.");
+            Console.WriteLine("   Мұндай дәрігер жоқ (ең көбі — 2 пациент).");
+
+        Console.WriteLine("   (Query Syntax)");
+        if (busyDoctorsQuery.Any())
+            foreach (var d in busyDoctorsQuery)
+                Console.WriteLine($"   {d.Doctor} — {d.Count} пациент");
+        else
+            Console.WriteLine("   Мұндай дәрігер жоқ (ең көбі — 2 пациент).");
 
         // Қосымша: 2 және одан көп (>= 2) пациенті бар дәрігерлер
         Console.WriteLine("   Қосымша — 2 және одан көп (>= 2) пациенті бар дәрігерлер:");
