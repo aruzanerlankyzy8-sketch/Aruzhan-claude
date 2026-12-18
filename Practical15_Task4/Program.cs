@@ -73,7 +73,7 @@ public class Program
         Console.WriteLine(" 3. Пациент саны 2-ден жоғары дәрігерлер");
         Console.WriteLine(" 4. Дәрігерлерді жұмыс жүктемесі бойынша сұрыптау");
         Console.WriteLine(" 5. Пациент саны N-нен жоғары дәрігерлер");
-        Console.WriteLine(" 6. Бір дәрігердің қабылдаулары (күні, уақыты)");
+        Console.WriteLine(" 6. Дәрігердің толық жұмысы (мысалы, Серік дәрігер)");
         Console.WriteLine(" 7. Жұмыс жүктемесі бойынша статистика");
         Console.WriteLine(" 8. Күндер бойынша қабылдау кестесі (лимит, бос орын)");
         Console.WriteLine(" ---- Деректер қоры ----");
@@ -254,30 +254,107 @@ public class Program
             method.Select(d => new object[] { d.Doctor, d.Count }));
     }
 
-    // 6. Таңдалған дәрігердің қабылдаулары — Where(), OrderBy()
+    // 6. Дәрігердің толық жұмысы: профилі, журналы, күндер, диагноздар, қорытынды
     static void PatientsOfDoctor(ClinicContext db)
     {
         var doctor = ChooseDoctor(db);
         if (doctor == null) return;
 
-        // Query Syntax
-        var query =
-            from p in db.Patients
-            where p.DoctorId == doctor.Id
-            orderby p.VisitDate
-            select p;
+        Console.WriteLine();
+        Console.WriteLine($"=========== {doctor.FullName.ToUpper()} — ТОЛЫҚ ЖҰМЫС ЕСЕБІ ===========\n");
 
-        var list = query.ToList();
+        // 1) Дәрігер туралы мәлімет (Doctors кестесінен)
+        Table.Print("1. Дәрігер туралы мәлімет",
+            new[] { "Id", "Аты-жөні", "Мамандығы", "Өтілі (жыл)", "Күндік лимит" },
+            new List<object[]> { new object[]
+                { doctor.Id, doctor.FullName, doctor.Specialization, doctor.Experience, doctor.MaxPatientsPerDay } });
+
+        // 2) Барлық қабылдаулар — Query Syntax: Where(), OrderBy()
+        var visits =
+            (from p in db.Patients
+             where p.DoctorId == doctor.Id
+             orderby p.VisitDate
+             select p).ToList();
+
+        if (visits.Count == 0)
+        {
+            Console.WriteLine("\nБұл дәрігерде әзірге қабылдау болған жоқ.");
+            return;
+        }
+
         int i = 1;
         Console.WriteLine();
-        Table.Print($"--- 6. {doctor.FullName} ({doctor.Specialization}): {list.Count} пациент, " +
-                    $"күніне {doctor.MaxPatientsPerDay} пациентке дейін ---",
-            new[] { "№", "Күні", "Апта күні", "Уақыты", "Пациент", "Жасы", "Диагнозы", "Түрі" },
-            list.Select(p => new object[]
+        Table.Print($"2. Қабылдау журналы — барлығы {visits.Count} пациент",
+            new[] { "№", "Күні", "Апта күні", "Уақыты", "Пациент", "Жасы", "Жынысы", "Диагнозы", "Бөлімше", "Түрі" },
+            visits.Select(p => new object[]
             {
                 i++, p.VisitDate.ToString("dd.MM.yyyy"), WeekDay(p.VisitDate), p.VisitDate.ToString("HH:mm"),
-                p.FullName, p.Age, p.Diagnosis, p.IsHospitalized ? "стационар" : "амбулатория"
+                p.FullName, p.Age, p.Gender, p.Diagnosis, p.Department,
+                p.IsHospitalized ? "стационар" : "амбулатория"
             }));
+
+        // 3) Күндер бойынша — Method Syntax: GroupBy(), Count()
+        var days = db.Patients
+            .Where(p => p.DoctorId == doctor.Id)
+            .GroupBy(p => p.VisitDate.Date)
+            .Select(g => new { Day = g.Key, Count = g.Count() })
+            .OrderBy(x => x.Day)
+            .ToList();
+
+        Console.WriteLine();
+        Table.Print("3. Күндер бойынша жұмыс (бір күнде қанша пациент қабылдады)",
+            new[] { "Күні", "Апта күні", "Қабылданды", "Күндік лимит", "Бос орын", "Толуы" },
+            days.Select(d => new object[]
+            {
+                d.Day.ToString("dd.MM.yyyy"), WeekDay(d.Day), d.Count, doctor.MaxPatientsPerDay,
+                Math.Max(0, doctor.MaxPatientsPerDay - d.Count),
+                (100.0 * d.Count / doctor.MaxPatientsPerDay).ToString("F0") + "%"
+            }));
+
+        // 4) Диагноздар бойынша — Query Syntax: group by, orderby descending
+        var diagnoses =
+            (from p in db.Patients
+             where p.DoctorId == doctor.Id
+             group p by p.Diagnosis into g
+             orderby g.Count() descending, g.Key
+             select new { Diagnosis = g.Key, Count = g.Count(), Hosp = g.Count(x => x.IsHospitalized) })
+            .ToList();
+
+        Console.WriteLine();
+        Table.Print("4. Диагноздар бойынша",
+            new[] { "Диагнозы", "Пациент саны", "Оның ішінде стационар" },
+            diagnoses.Select(d => new object[] { d.Diagnosis, d.Count, d.Hosp }));
+
+        // 5) Қорытынды көрсеткіштер — Count(), Average(), Min(), Max()
+        int clinicTotal = db.Patients.Count();
+        var ranking = db.Patients
+            .GroupBy(p => p.DoctorId)
+            .Select(g => new { DoctorId = g.Key, Count = g.Count() })
+            .OrderByDescending(x => x.Count)
+            .ToList();
+        int rank = ranking.FindIndex(x => x.DoctorId == doctor.Id) + 1;
+
+        Console.WriteLine();
+        Table.Print("5. Қорытынды",
+            new[] { "Көрсеткіш", "Мәні" },
+            new List<object[]>
+            {
+                new object[] { "Барлық пациент", visits.Count },
+                new object[] { "Стационар / амбулатория",
+                               $"{visits.Count(p => p.IsHospitalized)} / {visits.Count(p => !p.IsHospitalized)}" },
+                new object[] { "Ер / әйел",
+                               $"{visits.Count(p => p.Gender == "Ер")} / {visits.Count(p => p.Gender == "Әйел")}" },
+                new object[] { "Пациенттердің орташа жасы", visits.Average(p => p.Age).ToString("F1") },
+                new object[] { "Ең жас / ең үлкен пациент", $"{visits.Min(p => p.Age)} / {visits.Max(p => p.Age)} жас" },
+                new object[] { "Жұмыс істеген күн саны", days.Count },
+                new object[] { "Күніне орташа пациент", ((double)visits.Count / days.Count).ToString("F1") },
+                new object[] { "Ең көп қабылдаған күні",
+                               $"{days.OrderByDescending(d => d.Count).First().Day:dd.MM.yyyy} ({days.Max(d => d.Count)} пациент)" },
+                new object[] { "Алғашқы қабылдау", visits.First().VisitDate.ToString("dd.MM.yyyy HH:mm") },
+                new object[] { "Соңғы қабылдау", visits.Last().VisitDate.ToString("dd.MM.yyyy HH:mm") },
+                new object[] { "Емханадағы үлесі", (100.0 * visits.Count / clinicTotal).ToString("F0") + "%" },
+                new object[] { "Жүктеме бойынша орны", $"{rank} / {db.Doctors.Count()}" }
+            });
     }
 
     // 7. Жұмыс жүктемесі бойынша статистика — Count(), Average(), Max(), Min()
