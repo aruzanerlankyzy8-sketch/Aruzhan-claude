@@ -7,13 +7,22 @@ public static class SeedData
 {
     public static void Initialize(ClinicContext db)
     {
-        db.Database.EnsureCreated();          // clinic.db жоқ болса — құрады
+        // Ескі нұсқадағы clinic.db-де жаңа баған (MaxPatientsPerDay) жоқ болса — қорды қайта құрамыз
+        if (db.Database.EnsureCreated() == false)
+        {
+            try { _ = db.Doctors.Select(d => d.MaxPatientsPerDay).FirstOrDefault(); }
+            catch (Microsoft.Data.Sqlite.SqliteException)
+            {
+                db.Database.EnsureDeleted();
+                db.Database.EnsureCreated();
+            }
+        }
 
         if (db.Doctors.Any()) return;         // мәліметтер бұрыннан бар
 
-        var serik    = new Doctor { FullName = "Серік дәрігер",    Specialization = "Эндокринолог",    Experience = 12 };
-        var kasymova = new Doctor { FullName = "Қасымова дәрігер", Specialization = "Кардиолог",       Experience = 15 };
-        var akhmetov = new Doctor { FullName = "Ахметов дәрігер",  Specialization = "Гастроэнтеролог", Experience = 8 };
+        var serik    = new Doctor { FullName = "Серік дәрігер",    Specialization = "Эндокринолог",    Experience = 12, MaxPatientsPerDay = 3 };
+        var kasymova = new Doctor { FullName = "Қасымова дәрігер", Specialization = "Кардиолог",       Experience = 15, MaxPatientsPerDay = 2 };
+        var akhmetov = new Doctor { FullName = "Ахметов дәрігер",  Specialization = "Гастроэнтеролог", Experience = 8, MaxPatientsPerDay = 4 };
         db.Doctors.AddRange(serik, kasymova, akhmetov);
 
         db.Patients.AddRange(
@@ -28,9 +37,9 @@ public static class SeedData
             new Patient { FullName="Беков Арман", Age=70, Gender="Ер", Diagnosis="Қант диабеті",
                 Department="Эндокринология", VisitDate=new DateTime(2026,12,5,9,0,0), Doctor=serik, IsHospitalized=true },
             new Patient { FullName="Жұмабаева Сәуле", Age=52, Gender="Әйел", Diagnosis="Қалқанша без ауруы",
-                Department="Эндокринология", VisitDate=new DateTime(2026,12,6,15,20,0), Doctor=serik, IsHospitalized=false },
+                Department="Эндокринология", VisitDate=new DateTime(2026,12,5,15,20,0), Doctor=serik, IsHospitalized=false },
             new Patient { FullName="Тоқтаров Бауыржан", Age=38, Gender="Ер", Diagnosis="Гастрит",
-                Department="Гастроэнтерология", VisitDate=new DateTime(2026,12,7,16,10,0), Doctor=akhmetov, IsHospitalized=false }
+                Department="Гастроэнтерология", VisitDate=new DateTime(2026,12,4,16,10,0), Doctor=akhmetov, IsHospitalized=false }
         );
 
         db.SaveChanges();

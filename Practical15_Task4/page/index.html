@@ -29,7 +29,7 @@ footer{color:var(--mut);font-size:14px;padding:40px 0 48px}
 </style></head><body>
 <header><div class="w"><div>Практикалық жұмыс №15 · C# LINQ</div>
 <h1>4-тапсырма. Дәрігерлердің жұмыс жүктемесі</h1>
-<p>Серік дәрігер ең көп — 3 пациент қабылдаған, ол пациенті 2-ден жоғары жалғыз дәрігер. Мәліметтер SQLite деректер қорында (clinic.db) екі жеке кестеде сақталады: Doctors және Patients. Тіркелген пациенттер мен дәрігерлер бағдарлама жабылса да сақталады. Операторлар: GroupBy(), Count(), Max(), OrderByDescending(), Join().</p></div></header>
+<p>Серік дәрігер ең көп — 3 пациент қабылдаған, ол пациенті 2-ден жоғары жалғыз дәрігер. Мәліметтер SQLite деректер қорында (clinic.db) екі жеке кестеде сақталады: Doctors және Patients. Нәтижелер кесте түрінде шығады; 8-пункт әр күні қанша пациент қабылданғанын, лимитті және бос орынды көрсетеді. Операторлар: GroupBy(), Count(), Max(), OrderByDescending(), Join().</p></div></header>
 <nav><a href="#results">Нәтиже</a><a href="#code">Код</a><a href="#output">Консоль нәтижесі</a></nav>
 <main class="w">
 <h2 id="results">Нәтиже</h2>
@@ -42,8 +42,8 @@ footer{color:var(--mut);font-size:14px;padding:40px 0 48px}
 <div class="c"><b>2. Ең көп пациент қабылдаған</b><span>Серік дәрігер (3)</span></div>
 <div class="c"><b>3. Пациенті 2-ден жоғары</b><span>Серік дәрігер (3)</span></div>
 <div class="c"><b>4. Жүктеме бойынша сұрыптау</b><span>Серік, Ахметов, Қасымова</span></div></div>
-<p class="note">Деректер қорының құрылымы: <b>Doctors</b> (Id, FullName, Specialization, Experience) ← <b>Patients</b> (Id, FullName, Age, Gender, Diagnosis, Department, VisitDate, IsHospitalized, DoctorId). Бастапқы деректер: 3 дәрігер, 7 пациент. Пациент саны тең дәрігерлер аты бойынша әліппе ретімен тұрады. Әр тапсырма Query Syntax және Method Syntax тәсілдерімен жазылған.</p>
-<div class="bar" id="code"><h2>Код (5 файл)</h2><button id="cp">Кодты көшіру</button></div>
+<p class="note">Деректер қорының құрылымы: <b>Doctors</b> (Id, FullName, Specialization, Experience) ← <b>Patients</b> (Id, FullName, Age, Gender, Diagnosis, Department, VisitDate, IsHospitalized, DoctorId). Бастапқы деректер: 3 дәрігер (күндік лимит: Серік 3, Қасымова 2, Ахметов 4), 7 пациент. Лимит толған күнге пациент тіркелмейді. Пациент саны тең дәрігерлер аты бойынша әліппе ретімен тұрады. Әр тапсырма Query Syntax және Method Syntax тәсілдерімен жазылған.</p>
+<div class="bar" id="code"><h2>Код (6 файл)</h2><button id="cp">Кодты көшіру</button></div>
 <pre id="src">// ==================== Models/Doctor.cs ====================
 namespace Practical15_Task4.Models;
 
@@ -54,6 +54,7 @@ public class Doctor
     public string FullName { get; set; }
     public string Specialization { get; set; }
     public int Experience { get; set; }          // жұмыс өтілі, жыл
+    public int MaxPatientsPerDay { get; set; }   // бір күнде қабылдай алатын пациент саны (лимит)
 
     // Бір дәрігерде бірнеше пациент болады (1 : көп)
     public List&lt;Patient&gt; Patients { get; set; } = new();
@@ -106,6 +107,7 @@ public class ClinicContext : DbContext
             e.ToTable(&quot;Doctors&quot;);
             e.Property(d =&gt; d.FullName).IsRequired().HasMaxLength(100);
             e.Property(d =&gt; d.Specialization).IsRequired().HasMaxLength(100);
+            e.Property(d =&gt; d.MaxPatientsPerDay).HasDefaultValue(5);
         });
 
         model.Entity&lt;Patient&gt;(e =&gt;
@@ -136,13 +138,22 @@ public static class SeedData
 {
     public static void Initialize(ClinicContext db)
     {
-        db.Database.EnsureCreated();          // clinic.db жоқ болса — құрады
+        // Ескі нұсқадағы clinic.db-де жаңа баған (MaxPatientsPerDay) жоқ болса — қорды қайта құрамыз
+        if (db.Database.EnsureCreated() == false)
+        {
+            try { _ = db.Doctors.Select(d =&gt; d.MaxPatientsPerDay).FirstOrDefault(); }
+            catch (Microsoft.Data.Sqlite.SqliteException)
+            {
+                db.Database.EnsureDeleted();
+                db.Database.EnsureCreated();
+            }
+        }
 
         if (db.Doctors.Any()) return;         // мәліметтер бұрыннан бар
 
-        var serik    = new Doctor { FullName = &quot;Серік дәрігер&quot;,    Specialization = &quot;Эндокринолог&quot;,    Experience = 12 };
-        var kasymova = new Doctor { FullName = &quot;Қасымова дәрігер&quot;, Specialization = &quot;Кардиолог&quot;,       Experience = 15 };
-        var akhmetov = new Doctor { FullName = &quot;Ахметов дәрігер&quot;,  Specialization = &quot;Гастроэнтеролог&quot;, Experience = 8 };
+        var serik    = new Doctor { FullName = &quot;Серік дәрігер&quot;,    Specialization = &quot;Эндокринолог&quot;,    Experience = 12, MaxPatientsPerDay = 3 };
+        var kasymova = new Doctor { FullName = &quot;Қасымова дәрігер&quot;, Specialization = &quot;Кардиолог&quot;,       Experience = 15, MaxPatientsPerDay = 2 };
+        var akhmetov = new Doctor { FullName = &quot;Ахметов дәрігер&quot;,  Specialization = &quot;Гастроэнтеролог&quot;, Experience = 8, MaxPatientsPerDay = 4 };
         db.Doctors.AddRange(serik, kasymova, akhmetov);
 
         db.Patients.AddRange(
@@ -157,12 +168,56 @@ public static class SeedData
             new Patient { FullName=&quot;Беков Арман&quot;, Age=70, Gender=&quot;Ер&quot;, Diagnosis=&quot;Қант диабеті&quot;,
                 Department=&quot;Эндокринология&quot;, VisitDate=new DateTime(2026,12,5,9,0,0), Doctor=serik, IsHospitalized=true },
             new Patient { FullName=&quot;Жұмабаева Сәуле&quot;, Age=52, Gender=&quot;Әйел&quot;, Diagnosis=&quot;Қалқанша без ауруы&quot;,
-                Department=&quot;Эндокринология&quot;, VisitDate=new DateTime(2026,12,6,15,20,0), Doctor=serik, IsHospitalized=false },
+                Department=&quot;Эндокринология&quot;, VisitDate=new DateTime(2026,12,5,15,20,0), Doctor=serik, IsHospitalized=false },
             new Patient { FullName=&quot;Тоқтаров Бауыржан&quot;, Age=38, Gender=&quot;Ер&quot;, Diagnosis=&quot;Гастрит&quot;,
-                Department=&quot;Гастроэнтерология&quot;, VisitDate=new DateTime(2026,12,7,16,10,0), Doctor=akhmetov, IsHospitalized=false }
+                Department=&quot;Гастроэнтерология&quot;, VisitDate=new DateTime(2026,12,4,16,10,0), Doctor=akhmetov, IsHospitalized=false }
         );
 
         db.SaveChanges();
+    }
+}
+
+
+// ==================== Table.cs ====================
+namespace Practical15_Task4;
+
+// Нәтижелерді деректер қорының кестесі сияқты жиектермен шығару
+public static class Table
+{
+    public static void Print(string title, string[] headers, IEnumerable&lt;object[]&gt; rows, string footer = null)
+    {
+        var data = rows.Select(r =&gt; r.Select(c =&gt; c?.ToString() ?? &quot;&quot;).ToArray()).ToList();
+
+        // Әр бағанның енін ең ұзын мәтін бойынша есептейміз — Max()
+        int[] w = headers
+            .Select((h, i) =&gt; Math.Max(h.Length, data.Count == 0 ? 0 : data.Max(r =&gt; r[i].Length)))
+            .ToArray();
+
+        // Сандар оңға, мәтін солға тураланады
+        bool[] numeric = headers
+            .Select((h, i) =&gt; data.Count &gt; 0 &amp;&amp; data.All(r =&gt; r[i].Length == 0 ||
+                                  double.TryParse(r[i].TrimEnd(&#x27;%&#x27;), out _)))
+            .ToArray();
+
+        string Line(char l, char m, char r) =&gt;
+            l + string.Join(m, w.Select(x =&gt; new string(&#x27;─&#x27;, x + 2))) + r;
+
+        string Row(string[] cells, bool header = false) =&gt;
+            &quot;│&quot; + string.Join(&quot;│&quot;, cells.Select((c, i) =&gt;
+                &quot; &quot; + (numeric[i] &amp;&amp; !header ? c.PadLeft(w[i]) : c.PadRight(w[i])) + &quot; &quot;)) + &quot;│&quot;;
+
+        if (title != null) Console.WriteLine(title);
+        Console.WriteLine(Line(&#x27;┌&#x27;, &#x27;┬&#x27;, &#x27;┐&#x27;));
+        Console.WriteLine(Row(headers, true));
+        Console.WriteLine(Line(&#x27;├&#x27;, &#x27;┼&#x27;, &#x27;┤&#x27;));
+        if (data.Count == 0)
+        {
+            int total = w.Sum() + 3 * w.Length - 1;
+            Console.WriteLine(&quot;│&quot; + &quot; Жазба жоқ&quot;.PadRight(total) + &quot;│&quot;);
+        }
+        foreach (var r in data) Console.WriteLine(Row(r));
+        Console.WriteLine(Line(&#x27;└&#x27;, &#x27;┴&#x27;, &#x27;┘&#x27;));
+        if (footer != null) Console.WriteLine(footer);
     }
 }
 
@@ -174,13 +229,15 @@ public static class SeedData
 // LINQ операторлары: GroupBy(), Count(), Max(), OrderByDescending()
 //
 // Мәліметтер SQLite деректер қорында (clinic.db) екі жеке кестеде сақталады:
-//   Doctors  — дәрігерлер
+//   Doctors  — дәрігерлер (бір күнде қабылдай алатын пациент лимитімен)
 //   Patients — пациенттер (DoctorId арқылы дәрігерге байланысқан)
+// Нәтижелер кесте түрінде шығарылады.
 // Әр сұраныс Query Syntax және Method Syntax тәсілдерімен жазылған.
 
 using System.Globalization;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
+using Practical15_Task4;
 using Practical15_Task4.Data;
 using Practical15_Task4.Models;
 
@@ -211,16 +268,17 @@ public class Program
                 case &quot;5&quot;: DoctorsMoreThanN(db); break;
                 case &quot;6&quot;: PatientsOfDoctor(db); break;
                 case &quot;7&quot;: WorkloadStatistics(db); break;
-                case &quot;8&quot;: RegisterPatient(db); break;
-                case &quot;9&quot;: ShowAllPatients(db); break;
-                case &quot;10&quot;: RegisterDoctor(db); break;
-                case &quot;11&quot;: ShowAllDoctors(db); break;
-                case &quot;12&quot;: DeletePatient(db); break;
+                case &quot;8&quot;: DailySchedule(db); break;
+                case &quot;9&quot;: RegisterPatient(db); break;
+                case &quot;10&quot;: ShowAllPatients(db); break;
+                case &quot;11&quot;: RegisterDoctor(db); break;
+                case &quot;12&quot;: ShowAllDoctors(db); break;
+                case &quot;13&quot;: DeletePatient(db); break;
                 case &quot;0&quot;:
                     Console.WriteLine(&quot;Бағдарлама аяқталды. Сау болыңыз!&quot;);
                     return;
                 default:
-                    Console.WriteLine(&quot;Қате таңдау! 0–12 аралығындағы санды енгізіңіз.&quot;);
+                    Console.WriteLine(&quot;Қате таңдау! 0–13 аралығындағы санды енгізіңіз.&quot;);
                     break;
             }
 
@@ -232,9 +290,9 @@ public class Program
     static void ShowMenu()
     {
         if (!Console.IsOutputRedirected) Console.Clear();
-        Console.WriteLine(&quot;=============================================&quot;);
+        Console.WriteLine(&quot;=====================================================&quot;);
         Console.WriteLine(&quot; ДӘРІГЕРЛЕРДІҢ ЖҰМЫС ЖҮКТЕМЕСІН ЕСЕПТЕУ&quot;);
-        Console.WriteLine(&quot;=============================================&quot;);
+        Console.WriteLine(&quot;=====================================================&quot;);
         Console.WriteLine(&quot; 1. Әр дәрігердің пациенттер саны және қабылдау журналы&quot;);
         Console.WriteLine(&quot; 2. Ең көп пациент қабылдаған дәрігер&quot;);
         Console.WriteLine(&quot; 3. Пациент саны 2-ден жоғары дәрігерлер&quot;);
@@ -242,52 +300,56 @@ public class Program
         Console.WriteLine(&quot; 5. Пациент саны N-нен жоғары дәрігерлер&quot;);
         Console.WriteLine(&quot; 6. Бір дәрігердің қабылдаулары (күні, уақыты)&quot;);
         Console.WriteLine(&quot; 7. Жұмыс жүктемесі бойынша статистика&quot;);
+        Console.WriteLine(&quot; 8. Күндер бойынша қабылдау кестесі (лимит, бос орын)&quot;);
         Console.WriteLine(&quot; ---- Деректер қоры ----&quot;);
-        Console.WriteLine(&quot; 8. Жаңа пациент тіркеу&quot;);
-        Console.WriteLine(&quot; 9. Пациенттер кестесі&quot;);
-        Console.WriteLine(&quot; 10. Жаңа дәрігер тіркеу&quot;);
-        Console.WriteLine(&quot; 11. Дәрігерлер кестесі&quot;);
-        Console.WriteLine(&quot; 12. Пациентті өшіру&quot;);
+        Console.WriteLine(&quot; 9. Жаңа пациент тіркеу&quot;);
+        Console.WriteLine(&quot; 10. Пациенттер кестесі (Patients)&quot;);
+        Console.WriteLine(&quot; 11. Жаңа дәрігер тіркеу&quot;);
+        Console.WriteLine(&quot; 12. Дәрігерлер кестесі (Doctors)&quot;);
+        Console.WriteLine(&quot; 13. Пациентті өшіру&quot;);
         Console.WriteLine(&quot; 0. Бағдарламадан шығу&quot;);
-        Console.WriteLine(&quot;---------------------------------------------&quot;);
+        Console.WriteLine(&quot;-----------------------------------------------------&quot;);
         Console.Write(&quot; Тапсырма нөмірін таңдаңыз: &quot;);
     }
 
     // 1. Әр дәрігердің қабылдаған пациенттер саны — Join, GroupBy(), Count()
     static void DoctorPatientCount(ClinicContext db)
     {
-        Console.WriteLine(&quot;--- 1. Әр дәрігердің қабылдаған пациенттер саны ---&quot;);
+        Console.WriteLine(&quot;--- 1. Әр дәрігердің қабылдаған пациенттер саны ---\n&quot;);
 
         // Query Syntax: Patients пен Doctors кестелерін байланыстырып топтаймыз
         var query =
             from p in db.Patients
             join d in db.Doctors on p.DoctorId equals d.Id
-            group p by d.FullName into g
-            select new { Doctor = g.Key, Count = g.Count() };
+            group p by new { d.FullName, d.Specialization } into g
+            orderby g.Count() descending, g.Key.FullName
+            select new { g.Key.FullName, g.Key.Specialization, Count = g.Count() };
 
-        Console.WriteLine(&quot;[Query Syntax]&quot;);
-        foreach (var d in query)
-            Console.WriteLine($&quot;  {d.Doctor,-20} — {d.Count} пациент&quot;);
+        Table.Print(&quot;[Query Syntax]&quot;,
+            new[] { &quot;Дәрігер&quot;, &quot;Мамандығы&quot;, &quot;Пациент саны&quot; },
+            query.ToList().Select(d =&gt; new object[] { d.FullName, d.Specialization, d.Count }));
 
         // Method Syntax: навигациялық қасиет (p.Doctor) арқылы
         var method = db.Patients
             .GroupBy(p =&gt; p.Doctor.FullName)
-            .Select(g =&gt; new { Doctor = g.Key, Count = g.Count() });
+            .Select(g =&gt; new { Doctor = g.Key, Count = g.Count() })
+            .OrderByDescending(d =&gt; d.Count).ThenBy(d =&gt; d.Doctor)
+            .ToList();
 
-        Console.WriteLine(&quot;[Method Syntax]&quot;);
-        foreach (var d in method)
-            Console.WriteLine($&quot;  {d.Doctor,-20} — {d.Count} пациент&quot;);
+        Table.Print(&quot;\n[Method Syntax]&quot;,
+            new[] { &quot;Дәрігер&quot;, &quot;Пациент саны&quot; },
+            method.Select(d =&gt; new object[] { d.Doctor, d.Count }));
 
         Console.WriteLine();
         PrintDoctorJournal(db);
     }
 
-    // Әр дәрігер кімді, қай күні, сағат нешеде қабылдағанын толық шығару
+    // Әр дәрігер кімді, қай күні, сағат нешеде қабылдағанын кесте түрінде шығару
     static void PrintDoctorJournal(ClinicContext db)
     {
         Console.WriteLine(&quot;=== Әр дәрігердің қабылдау журналы ===&quot;);
 
-        // Query Syntax: Doctors кестесінен әр дәрігердің пациенттерін күні бойынша аламыз
+        // Query Syntax: әр дәрігердің пациенттерін күні бойынша аламыз
         var journal =
             from d in db.Doctors
             orderby d.Patients.Count() descending, d.FullName
@@ -304,37 +366,21 @@ public class Program
         foreach (var d in journal.ToList())
         {
             Console.WriteLine();
-            Console.WriteLine($&quot;{d.FullName} ({d.Specialization}) — барлығы {d.Visits.Count} пациент қабылдаған&quot;);
-            if (d.Visits.Count == 0)
-            {
-                Console.WriteLine(&quot;  Қабылдау болған жоқ.&quot;);
-                continue;
-            }
-            Console.WriteLine($&quot;  {&quot;№&quot;,2}  {&quot;Күні&quot;,-10}  {&quot;Апта күні&quot;,-9}  {&quot;Уақыты&quot;,-6}  {&quot;Пациент&quot;,-18}  {&quot;Диагнозы&quot;,-18}&quot;);
             int i = 1;
-            foreach (var v in d.Visits)
-                Console.WriteLine($&quot;  {i++,2}  {v.VisitDate:dd.MM.yyyy}  {WeekDay(v.VisitDate),-9}  {v.VisitDate:HH:mm}   &quot; +
-                                  $&quot;{v.FullName,-18}  {v.Diagnosis,-18}&quot; + (v.IsHospitalized ? &quot;  (стационар)&quot; : &quot;&quot;));
-            Console.WriteLine($&quot;  Алғашқы қабылдау: {d.Visits.Min(v =&gt; v.VisitDate):dd.MM.yyyy HH:mm}, &quot; +
-                              $&quot;соңғы қабылдау: {d.Visits.Max(v =&gt; v.VisitDate):dd.MM.yyyy HH:mm}&quot;);
+            Table.Print($&quot;{d.FullName} ({d.Specialization}) — барлығы {d.Visits.Count} пациент&quot;,
+                new[] { &quot;№&quot;, &quot;Күні&quot;, &quot;Апта күні&quot;, &quot;Уақыты&quot;, &quot;Пациент&quot;, &quot;Диагнозы&quot;, &quot;Түрі&quot; },
+                d.Visits.Select(v =&gt; new object[]
+                {
+                    i++, v.VisitDate.ToString(&quot;dd.MM.yyyy&quot;), WeekDay(v.VisitDate), v.VisitDate.ToString(&quot;HH:mm&quot;),
+                    v.FullName, v.Diagnosis, v.IsHospitalized ? &quot;стационар&quot; : &quot;амбулатория&quot;
+                }));
         }
     }
-
-    static string WeekDay(DateTime date) =&gt; date.DayOfWeek switch
-    {
-        DayOfWeek.Monday =&gt; &quot;Дүйсенбі&quot;,
-        DayOfWeek.Tuesday =&gt; &quot;Сейсенбі&quot;,
-        DayOfWeek.Wednesday =&gt; &quot;Сәрсенбі&quot;,
-        DayOfWeek.Thursday =&gt; &quot;Бейсенбі&quot;,
-        DayOfWeek.Friday =&gt; &quot;Жұма&quot;,
-        DayOfWeek.Saturday =&gt; &quot;Сенбі&quot;,
-        _ =&gt; &quot;Жексенбі&quot;
-    };
 
     // 2. Ең көп пациент қабылдаған дәрігер — Max(), OrderByDescending()
     static void TopDoctor(ClinicContext db)
     {
-        Console.WriteLine(&quot;--- 2. Ең көп пациент қабылдаған дәрігер ---&quot;);
+        Console.WriteLine(&quot;--- 2. Ең көп пациент қабылдаған дәрігер ---\n&quot;);
 
         var load = db.Patients
             .GroupBy(p =&gt; p.Doctor.FullName)
@@ -347,28 +393,28 @@ public class Program
         var query =
             from d in load
             where d.Count == max
-            select d.Doctor;
+            select d;
 
-        Console.WriteLine($&quot;[Query Syntax]  Максималды жүктеме: {max} пациент&quot;);
-        foreach (var name in query)
-            Console.WriteLine($&quot;  {name}&quot;);
+        Table.Print($&quot;[Query Syntax] Максималды жүктеме (Max): {max} пациент&quot;,
+            new[] { &quot;Дәрігер&quot;, &quot;Пациент саны&quot; },
+            query.ToList().Select(d =&gt; new object[] { d.Doctor, d.Count }));
 
         // Method Syntax — бірінші орындағы дәрігер
         var top = load.OrderByDescending(d =&gt; d.Count).ThenBy(d =&gt; d.Doctor).FirstOrDefault();
-        Console.WriteLine($&quot;[Method Syntax] {top?.Doctor} — {top?.Count} пациент&quot;);
+        Console.WriteLine($&quot;\n[Method Syntax] {top?.Doctor} — {top?.Count} пациент&quot;);
     }
 
     // 3. Пациент саны 2-ден жоғары дәрігерлер — GroupBy(), Where(), Count()
     static void DoctorsMoreThanTwo(ClinicContext db)
     {
-        Console.WriteLine(&quot;--- 3. Пациент саны 2-ден жоғары дәрігерлер ---&quot;);
+        Console.WriteLine(&quot;--- 3. Пациент саны 2-ден жоғары дәрігерлер ---\n&quot;);
         PrintDoctorsAbove(db, 2);
     }
 
     // 4. Дәрігерлерді жұмыс жүктемесі бойынша сұрыптау — OrderByDescending()
     static void SortByWorkload(ClinicContext db)
     {
-        Console.WriteLine(&quot;--- 4. Жұмыс жүктемесі бойынша сұрыптау (кему ретімен) ---&quot;);
+        Console.WriteLine(&quot;--- 4. Жұмыс жүктемесі бойынша сұрыптау (кему ретімен) ---\n&quot;);
 
         // Query Syntax
         var query =
@@ -378,22 +424,23 @@ public class Program
             orderby g.Count() descending, g.Key
             select new { Doctor = g.Key, Count = g.Count() };
 
-        Console.WriteLine(&quot;[Query Syntax]&quot;);
         int i = 1;
-        foreach (var d in query)
-            Console.WriteLine($&quot;  {i++}. {d.Doctor,-20} — {d.Count} пациент&quot;);
+        Table.Print(&quot;[Query Syntax]&quot;,
+            new[] { &quot;Орны&quot;, &quot;Дәрігер&quot;, &quot;Пациент саны&quot; },
+            query.ToList().Select(d =&gt; new object[] { i++, d.Doctor, d.Count }));
 
         // Method Syntax
         var method = db.Patients
             .GroupBy(p =&gt; p.Doctor.FullName)
             .Select(g =&gt; new { Doctor = g.Key, Count = g.Count() })
             .OrderByDescending(d =&gt; d.Count)
-            .ThenBy(d =&gt; d.Doctor);
+            .ThenBy(d =&gt; d.Doctor)
+            .ToList();
 
-        Console.WriteLine(&quot;[Method Syntax]&quot;);
         i = 1;
-        foreach (var d in method)
-            Console.WriteLine($&quot;  {i++}. {d.Doctor,-20} — {d.Count} пациент&quot;);
+        Table.Print(&quot;\n[Method Syntax]&quot;,
+            new[] { &quot;Орны&quot;, &quot;Дәрігер&quot;, &quot;Пациент саны&quot; },
+            method.Select(d =&gt; new object[] { i++, d.Doctor, d.Count }));
     }
 
     // 5. Пайдаланушы енгізген N саннан көп пациенті бар дәрігерлер
@@ -405,7 +452,7 @@ public class Program
             Console.WriteLine(&quot;Қате! Теріс емес бүтін сан енгізіңіз.&quot;);
             return;
         }
-        Console.WriteLine($&quot;--- 5. Пациент саны {n}-ден жоғары дәрігерлер ---&quot;);
+        Console.WriteLine($&quot;--- 5. Пациент саны {n}-ден жоғары дәрігерлер ---\n&quot;);
         PrintDoctorsAbove(db, n);
     }
 
@@ -427,15 +474,12 @@ public class Program
 
         Console.WriteLine($&quot;[Query Syntax]  табылды: {query.Count()}&quot;);
         Console.WriteLine($&quot;[Method Syntax] табылды: {method.Count}&quot;);
-
-        if (method.Any())
-            foreach (var d in method)
-                Console.WriteLine($&quot;  {d.Doctor} — {d.Count} пациент&quot;);
-        else
-            Console.WriteLine($&quot;  Пациент саны {n}-ден жоғары дәрігер жоқ.&quot;);
+        Table.Print(null,
+            new[] { &quot;Дәрігер&quot;, &quot;Пациент саны&quot; },
+            method.Select(d =&gt; new object[] { d.Doctor, d.Count }));
     }
 
-    // 6. Таңдалған дәрігердің пациенттері — Where(), OrderBy()
+    // 6. Таңдалған дәрігердің қабылдаулары — Where(), OrderBy()
     static void PatientsOfDoctor(ClinicContext db)
     {
         var doctor = ChooseDoctor(db);
@@ -449,51 +493,131 @@ public class Program
             select p;
 
         var list = query.ToList();
-        Console.WriteLine($&quot;--- 6. {doctor.FullName} ({doctor.Specialization}): {list.Count} пациент ---&quot;);
         int i = 1;
-        foreach (var p in list)
-            Console.WriteLine($&quot;  {i++,2}. {p.VisitDate:dd.MM.yyyy} {WeekDay(p.VisitDate),-9} {p.VisitDate:HH:mm}  &quot; +
-                              $&quot;{p.FullName,-18} {p.Age,3} жас  {p.Diagnosis,-18}&quot; +
-                              (p.IsHospitalized ? &quot;  (стационар)&quot; : &quot;&quot;));
+        Console.WriteLine();
+        Table.Print($&quot;--- 6. {doctor.FullName} ({doctor.Specialization}): {list.Count} пациент, &quot; +
+                    $&quot;күніне {doctor.MaxPatientsPerDay} пациентке дейін ---&quot;,
+            new[] { &quot;№&quot;, &quot;Күні&quot;, &quot;Апта күні&quot;, &quot;Уақыты&quot;, &quot;Пациент&quot;, &quot;Жасы&quot;, &quot;Диагнозы&quot;, &quot;Түрі&quot; },
+            list.Select(p =&gt; new object[]
+            {
+                i++, p.VisitDate.ToString(&quot;dd.MM.yyyy&quot;), WeekDay(p.VisitDate), p.VisitDate.ToString(&quot;HH:mm&quot;),
+                p.FullName, p.Age, p.Diagnosis, p.IsHospitalized ? &quot;стационар&quot; : &quot;амбулатория&quot;
+            }));
     }
 
-    // 7. Жұмыс жүктемесі бойынша статистика — GroupJoin, Count(), Average(), Max(), Min()
+    // 7. Жұмыс жүктемесі бойынша статистика — Count(), Average(), Max(), Min()
     static void WorkloadStatistics(ClinicContext db)
     {
-        Console.WriteLine(&quot;--- 7. Жұмыс жүктемесі бойынша статистика ---&quot;);
+        Console.WriteLine(&quot;--- 7. Жұмыс жүктемесі бойынша статистика ---\n&quot;);
 
-        // GroupJoin — пациенті жоқ дәрігерлер де көрінеді
         var load = db.Doctors
             .Select(d =&gt; new
             {
-                Doctor = d.FullName,
+                d.FullName,
                 d.Specialization,
+                d.MaxPatientsPerDay,
                 Count = d.Patients.Count(),
-                Hospitalized = d.Patients.Count(p =&gt; p.IsHospitalized)
+                Hospitalized = d.Patients.Count(p =&gt; p.IsHospitalized),
+                Days = d.Patients.Select(p =&gt; p.VisitDate.Date).Distinct().Count()
             })
             .OrderByDescending(d =&gt; d.Count)
-            .ThenBy(d =&gt; d.Doctor)
+            .ThenBy(d =&gt; d.FullName)
             .ToList();
 
         int total = db.Patients.Count();
         if (load.Count == 0) { Console.WriteLine(&quot;  Дәрігерлер жоқ.&quot;); return; }
 
-        Console.WriteLine($&quot;  Барлық пациент:          {total}&quot;);
-        Console.WriteLine($&quot;  Дәрігерлер саны:         {load.Count}&quot;);
-        Console.WriteLine($&quot;  Орташа жүктеме:          {load.Average(d =&gt; d.Count):F1} пациент&quot;);
-        Console.WriteLine($&quot;  Ең үлкен жүктеме (Max):  {load.Max(d =&gt; d.Count)}&quot;);
-        Console.WriteLine($&quot;  Ең аз жүктеме (Min):     {load.Min(d =&gt; d.Count)}&quot;);
+        Table.Print(&quot;Жалпы көрсеткіштер&quot;,
+            new[] { &quot;Көрсеткіш&quot;, &quot;Мәні&quot; },
+            new List&lt;object[]&gt;
+            {
+                new object[] { &quot;Барлық пациент (Count)&quot;, total },
+                new object[] { &quot;Дәрігерлер саны&quot;, load.Count },
+                new object[] { &quot;Орташа жүктеме (Average)&quot;, load.Average(d =&gt; d.Count).ToString(&quot;F1&quot;) },
+                new object[] { &quot;Ең үлкен жүктеме (Max)&quot;, load.Max(d =&gt; d.Count) },
+                new object[] { &quot;Ең аз жүктеме (Min)&quot;, load.Min(d =&gt; d.Count) }
+            });
+
         Console.WriteLine();
-        Console.WriteLine($&quot;  {&quot;Дәрігер&quot;,-20} {&quot;Мамандығы&quot;,-16} {&quot;Пациент&quot;,7} {&quot;Үлесі&quot;,6} {&quot;Стационар&quot;,10}&quot;);
-        foreach (var d in load)
-            Console.WriteLine($&quot;  {d.Doctor,-20} {d.Specialization,-16} {d.Count,7} &quot; +
-                              $&quot;{(total == 0 ? 0 : 100.0 * d.Count / total),5:F0}% {d.Hospitalized,10}&quot;);
+        Table.Print(&quot;Дәрігерлер бойынша&quot;,
+            new[] { &quot;Дәрігер&quot;, &quot;Мамандығы&quot;, &quot;Пациент&quot;, &quot;Үлесі&quot;, &quot;Стационар&quot;, &quot;Жұмыс күні&quot;, &quot;Күніне орташа&quot;, &quot;Күндік лимит&quot; },
+            load.Select(d =&gt; new object[]
+            {
+                d.FullName, d.Specialization, d.Count,
+                (total == 0 ? 0 : 100.0 * d.Count / total).ToString(&quot;F0&quot;) + &quot;%&quot;,
+                d.Hospitalized, d.Days,
+                (d.Days == 0 ? 0 : (double)d.Count / d.Days).ToString(&quot;F1&quot;),
+                d.MaxPatientsPerDay
+            }));
     }
 
-    // 8. Жаңа пациент тіркеу — деректер қорына жазу
+    // 8. Күндер бойынша қабылдау кестесі: бір күнде қанша пациент қабылданды, лимит, бос орын
+    static void DailySchedule(ClinicContext db)
+    {
+        Console.WriteLine(&quot;--- 8. Күндер бойынша қабылдау кестесі ---&quot;);
+        Console.Write(&quot;Күнді енгізіңіз (кк.аа.жжжж, бос қалдырсаңыз — барлық күндер): &quot;);
+        string text = (Console.ReadLine() ?? &quot;&quot;).Trim();
+        DateTime? day = null;
+        if (text.Length &gt; 0)
+        {
+            if (!DateTime.TryParseExact(text, &quot;dd.MM.yyyy&quot;, CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out var d))
+            {
+                Console.WriteLine(&quot;Күн форматы қате! Мысалы: 05.12.2026&quot;);
+                return;
+            }
+            day = d;
+        }
+
+        // Query Syntax: күн және дәрігер бойынша топтау
+        var query =
+            from p in db.Patients
+            join d in db.Doctors on p.DoctorId equals d.Id
+            where day == null || p.VisitDate.Date == day
+            group p by new { Day = p.VisitDate.Date, d.FullName, d.MaxPatientsPerDay } into g
+            orderby g.Key.Day, g.Key.FullName
+            select new
+            {
+                g.Key.Day,
+                Doctor = g.Key.FullName,
+                Limit = g.Key.MaxPatientsPerDay,
+                Count = g.Count()
+            };
+
+        var rows = query.ToList();
+        Console.WriteLine();
+        Table.Print(day == null ? &quot;Барлық күндер&quot; : $&quot;{day:dd.MM.yyyy} ({WeekDay(day.Value)})&quot;,
+            new[] { &quot;Күні&quot;, &quot;Апта күні&quot;, &quot;Дәрігер&quot;, &quot;Қабылданды&quot;, &quot;Күндік лимит&quot;, &quot;Бос орын&quot;, &quot;Толуы&quot;, &quot;Күйі&quot; },
+            rows.Select(r =&gt; new object[]
+            {
+                r.Day.ToString(&quot;dd.MM.yyyy&quot;), WeekDay(r.Day), r.Doctor, r.Count, r.Limit,
+                Math.Max(0, r.Limit - r.Count),
+                (100.0 * r.Count / r.Limit).ToString(&quot;F0&quot;) + &quot;%&quot;,
+                r.Count &gt;= r.Limit ? &quot;толды&quot; : &quot;орын бар&quot;
+            }));
+
+        // Method Syntax: әр күні барлығы қанша пациент қабылданды
+        var perDay = db.Patients
+            .Where(p =&gt; day == null || p.VisitDate.Date == day)
+            .GroupBy(p =&gt; p.VisitDate.Date)
+            .Select(g =&gt; new { Day = g.Key, Count = g.Count() })
+            .OrderBy(x =&gt; x.Day)
+            .ToList();
+
+        Console.WriteLine();
+        Table.Print(&quot;Әр күні барлығы&quot;,
+            new[] { &quot;Күні&quot;, &quot;Апта күні&quot;, &quot;Пациент саны&quot; },
+            perDay.Select(x =&gt; new object[] { x.Day.ToString(&quot;dd.MM.yyyy&quot;), WeekDay(x.Day), x.Count }),
+            perDay.Count &gt; 0
+                ? $&quot;Ең көп қабылдау болған күн: {perDay.OrderByDescending(x =&gt; x.Count).First().Day:dd.MM.yyyy} &quot; +
+                  $&quot;({perDay.Max(x =&gt; x.Count)} пациент)&quot;
+                : null);
+    }
+
+    // 9. Жаңа пациент тіркеу — лимитті тексеріп, деректер қорына жазу
     static void RegisterPatient(ClinicContext db)
     {
-        Console.WriteLine(&quot;--- 8. Жаңа пациент тіркеу ---&quot;);
+        Console.WriteLine(&quot;--- 9. Жаңа пациент тіркеу ---&quot;);
 
         string fullName = ReadText(&quot;Аты-жөні: &quot;);
         if (fullName == null) return;
@@ -527,16 +651,25 @@ public class Program
             return;
         }
 
+        // Дәрігердің сол күнгі лимитін тексеру — Count()
+        int dayCount = db.Patients.Count(p =&gt; p.DoctorId == doctor.Id &amp;&amp; p.VisitDate.Date == visitDate.Date);
+        if (dayCount &gt;= doctor.MaxPatientsPerDay)
+        {
+            Console.WriteLine($&quot;{doctor.FullName} {visitDate:dd.MM.yyyy} күні {dayCount} пациент қабылдаған — &quot; +
+                              $&quot;күндік лимит ({doctor.MaxPatientsPerDay}) толды! Басқа күнді таңдаңыз.&quot;);
+            return;
+        }
+
+        // Сол уақытта дәрігердің басқа пациенті бар ма — Any()
+        if (db.Patients.Any(p =&gt; p.DoctorId == doctor.Id &amp;&amp; p.VisitDate == visitDate))
+        {
+            Console.WriteLine($&quot;{visitDate:dd.MM.yyyy HH:mm} уақыты бос емес! Басқа уақытты таңдаңыз.&quot;);
+            return;
+        }
+
         Console.WriteLine(&quot;Ауруханаға жатқызылды ма? 1. Иә   2. Жоқ&quot;);
         int h = ReadInt(&quot;Таңдаңыз: &quot;, 1, 2);
         if (h &lt; 0) return;
-
-        // Бұрын тіркелген бе — Any()
-        if (db.Patients.Any(p =&gt; p.FullName == fullName &amp;&amp; p.VisitDate == visitDate))
-        {
-            Console.WriteLine(&quot;Бұл пациент осы күнге бұрын тіркелген!&quot;);
-            return;
-        }
 
         var patient = new Patient
         {
@@ -548,16 +681,16 @@ public class Program
         db.SaveChanges();                       // деректер қорына сақтау
 
         Console.WriteLine();
-        Console.WriteLine($&quot;Пациент деректер қорына сақталды! Id = {patient.Id}&quot;);
-        Console.WriteLine($&quot;  {patient.FullName}, {patient.Age} жас, {patient.Gender}&quot;);
-        Console.WriteLine($&quot;  {patient.Diagnosis} — {patient.Department}, {doctor.FullName}&quot;);
-        Console.WriteLine($&quot;  Қабылдау: {patient.VisitDate:dd.MM.yyyy} ({WeekDay(patient.VisitDate)}), {patient.VisitDate:HH:mm}&quot; +
-                          (patient.IsHospitalized ? &quot;, стационар&quot; : &quot;, амбулатория&quot;));
-        Console.WriteLine($&quot;  {doctor.FullName} жүктемесі енді: &quot; +
-                          $&quot;{db.Patients.Count(p =&gt; p.DoctorId == doctor.Id)} пациент&quot;);
+        Table.Print(&quot;Пациент деректер қорына сақталды:&quot;,
+            new[] { &quot;Id&quot;, &quot;Аты-жөні&quot;, &quot;Жасы&quot;, &quot;Жынысы&quot;, &quot;Диагнозы&quot;, &quot;Дәрігер&quot;, &quot;Күні мен уақыты&quot;, &quot;Түрі&quot; },
+            new List&lt;object[]&gt; { new object[] {
+                patient.Id, patient.FullName, patient.Age, patient.Gender, patient.Diagnosis, doctor.FullName,
+                patient.VisitDate.ToString(&quot;dd.MM.yyyy HH:mm&quot;), patient.IsHospitalized ? &quot;стационар&quot; : &quot;амбулатория&quot; } },
+            $&quot;{doctor.FullName}: {visitDate:dd.MM.yyyy} күні {dayCount + 1}/{doctor.MaxPatientsPerDay} орын толды, &quot; +
+            $&quot;бос орын — {doctor.MaxPatientsPerDay - dayCount - 1}&quot;);
     }
 
-    // 9. Пациенттер кестесі — Include (Join), OrderBy()
+    // 10. Пациенттер кестесі — Include (Join), OrderBy()
     static void ShowAllPatients(ClinicContext db)
     {
         // Query Syntax
@@ -567,18 +700,19 @@ public class Program
             select p;
 
         var list = query.ToList();
-        Console.WriteLine($&quot;--- 9. Пациенттер кестесі (Patients) — {list.Count} жазба ---&quot;);
-        Console.WriteLine($&quot;  {&quot;Id&quot;,3} {&quot;Аты-жөні&quot;,-18} {&quot;Жасы&quot;,4} {&quot;Жынысы&quot;,-6} {&quot;Диагнозы&quot;,-18} {&quot;Дәрігер&quot;,-18} {&quot;Күні мен уақыты&quot;,-16}&quot;);
-        foreach (var p in list)
-            Console.WriteLine($&quot;  {p.Id,3} {p.FullName,-18} {p.Age,4} {p.Gender,-6} {p.Diagnosis,-18} &quot; +
-                              $&quot;{p.Doctor.FullName,-18} {p.VisitDate:dd.MM.yyyy HH:mm}&quot; +
-                              (p.IsHospitalized ? &quot;  стационар&quot; : &quot;&quot;));
+        Table.Print($&quot;--- 10. Пациенттер кестесі (Patients) — {list.Count} жазба ---&quot;,
+            new[] { &quot;Id&quot;, &quot;Аты-жөні&quot;, &quot;Жасы&quot;, &quot;Жынысы&quot;, &quot;Диагнозы&quot;, &quot;Бөлімше&quot;, &quot;Дәрігер&quot;, &quot;Күні мен уақыты&quot;, &quot;Түрі&quot; },
+            list.Select(p =&gt; new object[]
+            {
+                p.Id, p.FullName, p.Age, p.Gender, p.Diagnosis, p.Department, p.Doctor.FullName,
+                p.VisitDate.ToString(&quot;dd.MM.yyyy HH:mm&quot;), p.IsHospitalized ? &quot;стационар&quot; : &quot;амбулатория&quot;
+            }));
     }
 
-    // 10. Жаңа дәрігер тіркеу
+    // 11. Жаңа дәрігер тіркеу
     static void RegisterDoctor(ClinicContext db)
     {
-        Console.WriteLine(&quot;--- 10. Жаңа дәрігер тіркеу ---&quot;);
+        Console.WriteLine(&quot;--- 11. Жаңа дәрігер тіркеу ---&quot;);
 
         string fullName = ReadText(&quot;Аты-жөні (мысалы: Нұрланова дәрігер): &quot;);
         if (fullName == null) return;
@@ -595,34 +729,44 @@ public class Program
         int experience = ReadInt(&quot;Жұмыс өтілі (жыл, 0–60): &quot;, 0, 60);
         if (experience &lt; 0) return;
 
-        var doctor = new Doctor { FullName = fullName, Specialization = specialization, Experience = experience };
+        int limit = ReadInt(&quot;Бір күнде қабылдай алатын пациент саны (1–50): &quot;, 1, 50);
+        if (limit &lt; 0) return;
+
+        var doctor = new Doctor
+        {
+            FullName = fullName, Specialization = specialization,
+            Experience = experience, MaxPatientsPerDay = limit
+        };
         db.Doctors.Add(doctor);
         db.SaveChanges();
 
         Console.WriteLine($&quot;Дәрігер деректер қорына сақталды! Id = {doctor.Id}&quot;);
     }
 
-    // 11. Дәрігерлер кестесі — GroupJoin арқылы пациенттер санымен
+    // 12. Дәрігерлер кестесі — GroupJoin арқылы пациенттер санымен
     static void ShowAllDoctors(ClinicContext db)
     {
-        // Query Syntax: GroupJoin (join ... into)
+        // Query Syntax
         var query =
             from d in db.Doctors
-            join p in db.Patients on d.Id equals p.DoctorId into pg
             orderby d.Id
-            select new { d.Id, d.FullName, d.Specialization, d.Experience, Count = pg.Count() };
+            select new
+            {
+                d.Id, d.FullName, d.Specialization, d.Experience, d.MaxPatientsPerDay,
+                Count = d.Patients.Count()
+            };
 
         var list = query.ToList();
-        Console.WriteLine($&quot;--- 11. Дәрігерлер кестесі (Doctors) — {list.Count} жазба ---&quot;);
-        Console.WriteLine($&quot;  {&quot;Id&quot;,3} {&quot;Аты-жөні&quot;,-20} {&quot;Мамандығы&quot;,-16} {&quot;Өтілі&quot;,6} {&quot;Пациент&quot;,8}&quot;);
-        foreach (var d in list)
-            Console.WriteLine($&quot;  {d.Id,3} {d.FullName,-20} {d.Specialization,-16} {d.Experience,4} ж {d.Count,8}&quot;);
+        Table.Print($&quot;--- 12. Дәрігерлер кестесі (Doctors) — {list.Count} жазба ---&quot;,
+            new[] { &quot;Id&quot;, &quot;Аты-жөні&quot;, &quot;Мамандығы&quot;, &quot;Өтілі (жыл)&quot;, &quot;Күндік лимит&quot;, &quot;Барлық пациент&quot; },
+            list.Select(d =&gt; new object[]
+                { d.Id, d.FullName, d.Specialization, d.Experience, d.MaxPatientsPerDay, d.Count }));
     }
 
-    // 12. Пациентті өшіру
+    // 13. Пациентті өшіру
     static void DeletePatient(ClinicContext db)
     {
-        Console.WriteLine(&quot;--- 12. Пациентті өшіру ---&quot;);
+        Console.WriteLine(&quot;--- 13. Пациентті өшіру ---&quot;);
         int id = ReadInt(&quot;Өшірілетін пациенттің Id-і: &quot;, 1, int.MaxValue);
         if (id &lt; 0) return;
 
@@ -644,6 +788,17 @@ public class Program
 
     // --- Көмекші әдістер ---
 
+    static string WeekDay(DateTime date) =&gt; date.DayOfWeek switch
+    {
+        DayOfWeek.Monday =&gt; &quot;Дүйсенбі&quot;,
+        DayOfWeek.Tuesday =&gt; &quot;Сейсенбі&quot;,
+        DayOfWeek.Wednesday =&gt; &quot;Сәрсенбі&quot;,
+        DayOfWeek.Thursday =&gt; &quot;Бейсенбі&quot;,
+        DayOfWeek.Friday =&gt; &quot;Жұма&quot;,
+        DayOfWeek.Saturday =&gt; &quot;Сенбі&quot;,
+        _ =&gt; &quot;Жексенбі&quot;
+    };
+
     static Doctor ChooseDoctor(ClinicContext db)
     {
         var doctors = db.Doctors.OrderBy(d =&gt; d.Id).ToList();
@@ -651,7 +806,8 @@ public class Program
 
         Console.WriteLine(&quot;Дәрігерлер:&quot;);
         for (int k = 0; k &lt; doctors.Count; k++)
-            Console.WriteLine($&quot;  {k + 1}. {doctors[k].FullName} ({doctors[k].Specialization})&quot;);
+            Console.WriteLine($&quot;  {k + 1}. {doctors[k].FullName} ({doctors[k].Specialization}, &quot; +
+                              $&quot;күніне {doctors[k].MaxPatientsPerDay} пациент)&quot;);
         Console.Write(&quot;Дәрігер нөмірін немесе тегін енгізіңіз: &quot;);
         string input = (Console.ReadLine() ?? &quot;&quot;).Trim();
 
@@ -703,10 +859,10 @@ public class Program
     }
 }
 </pre>
-<h2 id="output">Консоль нәтижесі (1 — қабылдау журналы → 6 → 0)</h2>
-<pre>=============================================
+<h2 id="output">Консоль нәтижесі (8 — күндер бойынша кесте → 12 — Doctors кестесі)</h2>
+<pre>=====================================================
  ДӘРІГЕРЛЕРДІҢ ЖҰМЫС ЖҮКТЕМЕСІН ЕСЕПТЕУ
-=============================================
+=====================================================
  1. Әр дәрігердің пациенттер саны және қабылдау журналы
  2. Ең көп пациент қабылдаған дәрігер
  3. Пациент саны 2-ден жоғары дәрігерлер
@@ -714,50 +870,45 @@ public class Program
  5. Пациент саны N-нен жоғары дәрігерлер
  6. Бір дәрігердің қабылдаулары (күні, уақыты)
  7. Жұмыс жүктемесі бойынша статистика
+ 8. Күндер бойынша қабылдау кестесі (лимит, бос орын)
  ---- Деректер қоры ----
- 8. Жаңа пациент тіркеу
- 9. Пациенттер кестесі
- 10. Жаңа дәрігер тіркеу
- 11. Дәрігерлер кестесі
- 12. Пациентті өшіру
+ 9. Жаңа пациент тіркеу
+ 10. Пациенттер кестесі (Patients)
+ 11. Жаңа дәрігер тіркеу
+ 12. Дәрігерлер кестесі (Doctors)
+ 13. Пациентті өшіру
  0. Бағдарламадан шығу
----------------------------------------------
+-----------------------------------------------------
  Тапсырма нөмірін таңдаңыз: 
---- 1. Әр дәрігердің қабылдаған пациенттер саны ---
-[Query Syntax]
-  Ахметов дәрігер      — 2 пациент
-  Серік дәрігер        — 3 пациент
-  Қасымова дәрігер     — 2 пациент
-[Method Syntax]
-  Ахметов дәрігер      — 2 пациент
-  Серік дәрігер        — 3 пациент
-  Қасымова дәрігер     — 2 пациент
+--- 8. Күндер бойынша қабылдау кестесі ---
+Күнді енгізіңіз (кк.аа.жжжж, бос қалдырсаңыз — барлық күндер): 
+Барлық күндер
+┌────────────┬───────────┬──────────────────┬────────────┬──────────────┬──────────┬───────┬──────────┐
+│ Күні       │ Апта күні │ Дәрігер          │ Қабылданды │ Күндік лимит │ Бос орын │ Толуы │ Күйі     │
+├────────────┼───────────┼──────────────────┼────────────┼──────────────┼──────────┼───────┼──────────┤
+│ 01.12.2026 │ Сейсенбі  │ Серік дәрігер    │          1 │            3 │        2 │   33% │ орын бар │
+│ 02.12.2026 │ Сәрсенбі  │ Қасымова дәрігер │          1 │            2 │        1 │   50% │ орын бар │
+│ 03.12.2026 │ Бейсенбі  │ Қасымова дәрігер │          1 │            2 │        1 │   50% │ орын бар │
+│ 04.12.2026 │ Жұма      │ Ахметов дәрігер  │          2 │            4 │        2 │   50% │ орын бар │
+│ 05.12.2026 │ Сенбі     │ Серік дәрігер    │          2 │            3 │        1 │   67% │ орын бар │
+└────────────┴───────────┴──────────────────┴────────────┴──────────────┴──────────┴───────┴──────────┘
 
-=== Әр дәрігердің қабылдау журналы ===
-
-Серік дәрігер (Эндокринолог) — барлығы 3 пациент қабылдаған
-   №  Күні        Апта күні  Уақыты  Пациент             Диагнозы          
-   1  01.12.2026  Сейсенбі   09:30   Алиев Нұрлан        Қант диабеті        (стационар)
-   2  05.12.2026  Сенбі      09:00   Беков Арман         Қант диабеті        (стационар)
-   3  06.12.2026  Жексенбі   15:20   Жұмабаева Сәуле     Қалқанша без ауруы
-  Алғашқы қабылдау: 01.12.2026 09:30, соңғы қабылдау: 06.12.2026 15:20
-
-Ахметов дәрігер (Гастроэнтеролог) — барлығы 2 пациент қабылдаған
-   №  Күні        Апта күні  Уақыты  Пациент             Диагнозы          
-   1  04.12.2026  Жұма       11:45   Мұратова Әлия       Гастрит           
-   2  07.12.2026  Дүйсенбі   16:10   Тоқтаров Бауыржан   Гастрит           
-  Алғашқы қабылдау: 04.12.2026 11:45, соңғы қабылдау: 07.12.2026 16:10
-
-Қасымова дәрігер (Кардиолог) — барлығы 2 пациент қабылдаған
-   №  Күні        Апта күні  Уақыты  Пациент             Диагнозы          
-   1  02.12.2026  Сәрсенбі   10:15   Сейітова Айгүл      Гипертония        
-   2  03.12.2026  Бейсенбі   14:00   Омаров Данияр       Жүрек ауруы         (стационар)
-  Алғашқы қабылдау: 02.12.2026 10:15, соңғы қабылдау: 03.12.2026 14:00
+Әр күні барлығы
+┌────────────┬───────────┬──────────────┐
+│ Күні       │ Апта күні │ Пациент саны │
+├────────────┼───────────┼──────────────┤
+│ 01.12.2026 │ Сейсенбі  │            1 │
+│ 02.12.2026 │ Сәрсенбі  │            1 │
+│ 03.12.2026 │ Бейсенбі  │            1 │
+│ 04.12.2026 │ Жұма      │            2 │
+│ 05.12.2026 │ Сенбі     │            2 │
+└────────────┴───────────┴──────────────┘
+Ең көп қабылдау болған күн: 04.12.2026 (2 пациент)
 
 Жалғастыру үшін Enter басыңыз...
-=============================================
+=====================================================
  ДӘРІГЕРЛЕРДІҢ ЖҰМЫС ЖҮКТЕМЕСІН ЕСЕПТЕУ
-=============================================
+=====================================================
  1. Әр дәрігердің пациенттер саны және қабылдау журналы
  2. Ең көп пациент қабылдаған дәрігер
  3. Пациент саны 2-ден жоғары дәрігерлер
@@ -765,28 +916,29 @@ public class Program
  5. Пациент саны N-нен жоғары дәрігерлер
  6. Бір дәрігердің қабылдаулары (күні, уақыты)
  7. Жұмыс жүктемесі бойынша статистика
+ 8. Күндер бойынша қабылдау кестесі (лимит, бос орын)
  ---- Деректер қоры ----
- 8. Жаңа пациент тіркеу
- 9. Пациенттер кестесі
- 10. Жаңа дәрігер тіркеу
- 11. Дәрігерлер кестесі
- 12. Пациентті өшіру
+ 9. Жаңа пациент тіркеу
+ 10. Пациенттер кестесі (Patients)
+ 11. Жаңа дәрігер тіркеу
+ 12. Дәрігерлер кестесі (Doctors)
+ 13. Пациентті өшіру
  0. Бағдарламадан шығу
----------------------------------------------
+-----------------------------------------------------
  Тапсырма нөмірін таңдаңыз: 
-Дәрігерлер:
-  1. Серік дәрігер (Эндокринолог)
-  2. Қасымова дәрігер (Кардиолог)
-  3. Ахметов дәрігер (Гастроэнтеролог)
-Дәрігер нөмірін немесе тегін енгізіңіз: --- 6. Серік дәрігер (Эндокринолог): 3 пациент ---
-   1. 01.12.2026 Сейсенбі  09:30  Алиев Нұрлан        45 жас  Қант диабеті        (стационар)
-   2. 05.12.2026 Сенбі     09:00  Беков Арман         70 жас  Қант диабеті        (стационар)
-   3. 06.12.2026 Жексенбі  15:20  Жұмабаева Сәуле     52 жас  Қалқанша без ауруы
+--- 12. Дәрігерлер кестесі (Doctors) — 3 жазба ---
+┌────┬──────────────────┬─────────────────┬─────────────┬──────────────┬────────────────┐
+│ Id │ Аты-жөні         │ Мамандығы       │ Өтілі (жыл) │ Күндік лимит │ Барлық пациент │
+├────┼──────────────────┼─────────────────┼─────────────┼──────────────┼────────────────┤
+│  1 │ Серік дәрігер    │ Эндокринолог    │          12 │            3 │              3 │
+│  2 │ Қасымова дәрігер │ Кардиолог       │          15 │            2 │              2 │
+│  3 │ Ахметов дәрігер  │ Гастроэнтеролог │           8 │            4 │              2 │
+└────┴──────────────────┴─────────────────┴─────────────┴──────────────┴────────────────┘
 
 Жалғастыру үшін Enter басыңыз...
-=============================================
+=====================================================
  ДӘРІГЕРЛЕРДІҢ ЖҰМЫС ЖҮКТЕМЕСІН ЕСЕПТЕУ
-=============================================
+=====================================================
  1. Әр дәрігердің пациенттер саны және қабылдау журналы
  2. Ең көп пациент қабылдаған дәрігер
  3. Пациент саны 2-ден жоғары дәрігерлер
@@ -794,14 +946,15 @@ public class Program
  5. Пациент саны N-нен жоғары дәрігерлер
  6. Бір дәрігердің қабылдаулары (күні, уақыты)
  7. Жұмыс жүктемесі бойынша статистика
+ 8. Күндер бойынша қабылдау кестесі (лимит, бос орын)
  ---- Деректер қоры ----
- 8. Жаңа пациент тіркеу
- 9. Пациенттер кестесі
- 10. Жаңа дәрігер тіркеу
- 11. Дәрігерлер кестесі
- 12. Пациентті өшіру
+ 9. Жаңа пациент тіркеу
+ 10. Пациенттер кестесі (Patients)
+ 11. Жаңа дәрігер тіркеу
+ 12. Дәрігерлер кестесі (Doctors)
+ 13. Пациентті өшіру
  0. Бағдарламадан шығу
----------------------------------------------
+-----------------------------------------------------
  Тапсырма нөмірін таңдаңыз: 
 Бағдарлама аяқталды. Сау болыңыз!
 </pre>

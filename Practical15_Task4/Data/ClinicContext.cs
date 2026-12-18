@@ -22,6 +22,7 @@ public class ClinicContext : DbContext
             e.ToTable("Doctors");
             e.Property(d => d.FullName).IsRequired().HasMaxLength(100);
             e.Property(d => d.Specialization).IsRequired().HasMaxLength(100);
+            e.Property(d => d.MaxPatientsPerDay).HasDefaultValue(5);
         });
 
         model.Entity<Patient>(e =>
