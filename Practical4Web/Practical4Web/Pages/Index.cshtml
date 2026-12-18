@@ -4,37 +4,49 @@
     ViewData["Title"] = "Басты бет";
 }
 <section class="hero">
-    <h1>4-практикалық жұмыс. Дәрігерлердің жұмыс жүктемесін есептеу</h1>
-    <p class="lead">
-        Ең көп жүктеме — <b>@Model.Max пациент</b>:
-        @string.Join(" және ", Model.TopDoctors.Select(d => d.Doctor)).
-        Барлығы @Model.TotalPatients пациент, @Model.Loads.Count дәрігер.
-    </p>
+    <div class="hero-text">
+        <span class="kicker">4-практикалық жұмыс</span>
+        <h1>Дәрігерлердің жұмыс жүктемесі</h1>
+        <p class="lead">Ең көп жүктеме — <b>@Model.Max пациент</b>: @string.Join(" және ", Model.TopDoctors.Select(d => d.Doctor)). Барлығы @Model.TotalPatients пациент, @Model.Loads.Count дәрігер.</p>
+        <div class="ops">
+            <span>GroupBy()</span><span>Count()</span><span>Max()</span><span>OrderByDescending()</span>
+        </div>
+    </div>
+    <div class="monitor" aria-label="Көрсеткіштер">
+        <div class="mtop"><span class="rec"></span>LIVE · LINQ монитор</div>
+        <svg class="ecg" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 60h90l12-30 16 70 14-60 10 20h110l12-30 16 70 14-60 10 20h110l12-30 16 70 14-60 10 20h124"/>
+        </svg>
+        <div class="vitals">
+            <div class="v g"><small>ПАЦИЕНТ · Count()</small><b>@Model.TotalPatients</b></div>
+            <div class="v y"><small>ДӘРІГЕР · GroupBy()</small><b>@Model.Loads.Count</b></div>
+            <div class="v r"><small>MAX · Max()</small><b>@Model.Max</b></div>
+            <div class="v c"><small>&gt; 2 ПАЦИЕНТ</small><b>@Model.Over2</b></div>
+        </div>
+    </div>
 </section>
 
-<div class="grid2">
-    <section>
-        <h2>Әр дәрігердің пациенттер саны</h2>
-        <partial name="_LoadTable" model="Model.Loads" />
-    </section>
-    <section class="figs">
-        <div><b>@Model.TotalPatients</b>пациент <code>Count()</code></div>
-        <div><b>@Model.Loads.Count</b>дәрігер <code>GroupBy()</code></div>
-        <div><b>@Model.Max</b>ең көп жүктеме <code>Max()</code></div>
-        <div><b>@Model.Over2</b>2-ден көп пациенті бар дәрігер</div>
-    </section>
+<h2 class="sec">Дәрігерлер</h2>
+<div class="docs">
+@foreach (var d in Model.Loads)
+{
+    var top = d.PatientCount == Model.Max;
+    <article class="doc" style="--c:@Ui.Color(d.Doctor)">
+        @if (top) { <span class="crown" title="Ең көп жүктеме">♛</span> }
+        <span class="ava big">@Ui.Initial(d.Doctor)</span>
+        <h3>@d.Doctor</h3>
+        <div class="ring" style="--p:@(d.PatientCount * 100 / Model.Max)">
+            <b>@d.PatientCount</b><small>пациент</small>
+        </div>
+        <div class="chips">@foreach (var p in d.Patients) { <em>@p</em> }</div>
+    </article>
+}
 </div>
 
-<section>
-    <h2>Тапсырма</h2>
-    <p><b>Мақсаты:</b> емхана дәрігерлерінің қабылдаған пациенттер санын анықтау.</p>
-    <ol class="tasks">
-        <li><a asp-page="/Task1">Әр дәрігердің қабылдаған пациенттер санын есептеңіз.</a></li>
-        <li><a asp-page="/Task2">Ең көп пациент қабылдаған дәрігерді табыңыз.</a></li>
-        <li><a asp-page="/Task3">Пациент саны 2-ден жоғары дәрігерлерді шығарыңыз.</a></li>
-        <li><a asp-page="/Task4">Дәрігерлерді жұмыс жүктемесі бойынша сұрыптаңыз.</a></li>
-    </ol>
-    <p>Қолданылатын LINQ операторлары:
-        <code>GroupBy()</code> <code>Count()</code> <code>Max()</code> <code>OrderByDescending()</code>.
-        Әр тапсырма Method Syntax және Query Syntax тәсілдерімен орындалған.</p>
-</section>
+<h2 class="sec">Тапсырмалар</h2>
+<div class="tasks">
+    <a asp-page="/Task1" class="tcard"><span>1</span><b>Әр дәрігердің пациенттер саны</b><small>GroupBy() · Count()</small></a>
+    <a asp-page="/Task2" class="tcard"><span>2</span><b>Ең көп пациент қабылдаған дәрігер</b><small>Max()</small></a>
+    <a asp-page="/Task3" class="tcard"><span>3</span><b>Пациент саны 2-ден жоғары дәрігерлер</b><small>Where() · Count()</small></a>
+    <a asp-page="/Task4" class="tcard"><span>4</span><b>Жұмыс жүктемесі бойынша сұрыптау</b><small>OrderByDescending()</small></a>
+</div>

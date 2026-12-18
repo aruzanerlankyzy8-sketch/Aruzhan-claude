@@ -4,13 +4,10 @@
     ViewData["Title"] = "4-тапсырма";
     var method = Service.Task4_Method();
     var query = Service.Task4_Query();
-}
-<h1>4-тапсырма. Дәрігерлерді жұмыс жүктемесі бойынша сұрыптау</h1>
-<p class="lead"><code>OrderByDescending()</code> пациент саны бойынша кему ретімен сұрыптайды, саны тең болса <code>ThenBy()</code> аты бойынша реттейді.</p>
-<div class="grid2">
-<section class="box">
-<h2>Method Syntax</h2>
-<pre>var result = patients
+    int scale = Service.MaxPatientCount();
+    // Подиум реті: 2-орын, 1-орын, 3-орын
+    var podium = new[] { 1, 0, 2 }.Where(i => i < method.Count).Select(i => (Rank: i + 1, D: method[i])).ToList();
+    var mCode = @"var result = patients
     .GroupBy(p => p.Doctor)
     .Select(g => new DoctorLoad
     {
@@ -20,13 +17,8 @@
     })
     .OrderByDescending(d => d.PatientCount)
     .ThenBy(d => d.Doctor)
-    .ToList();</pre>
-<h3>Нәтиже</h3>
-<partial name="_LoadTable" model="method" />
-</section>
-<section class="box">
-<h2>Query Syntax</h2>
-<pre>var result = from p in patients
+    .ToList();";
+    var qCode = @"var result = from p in patients
              group p by p.Doctor into g
              orderby g.Count() descending, g.Key
              select new DoctorLoad
@@ -35,9 +27,29 @@
                  PatientCount = g.Count(),
                  Patients = (from x in g
                              select x.FullName).ToList()
-             };</pre>
-<h3>Нәтиже</h3>
-<partial name="_LoadTable" model="query" />
-</section>
+             };";
+}
+<header class="phead">
+    <span class="num">4</span>
+    <div>
+        <span class="kicker">OrderByDescending() · ThenBy()</span>
+        <h1>Жұмыс жүктемесі бойынша рейтинг</h1>
+        <p class="lead">Пациент саны бойынша кему ретімен сұрыпталады; саны тең болса — аты бойынша.</p>
+    </div>
+</header>
+<div class="podium">
+@foreach (var (rank, d) in podium)
+{
+    <div class="step r@(rank)" style="--c:@Ui.Color(d.Doctor);--h:@(25 + d.PatientCount * 50 / scale + (rank == 1 ? 20 : 0))%">
+        <span class="ava big">@Ui.Initial(d.Doctor)</span>
+        <b>@Ui.Short(d.Doctor)</b>
+        <div class="block"><span>@rank</span><small>@d.PatientCount пациент</small></div>
+    </div>
+}
 </div>
-<p class="answer"><b>Жауап:</b> @string.Join(" → ", method.Select(d => $"{d.Doctor} ({d.PatientCount})")).</p>
+<div class="duo">
+    <section class="lane"><h2>Method Syntax</h2><partial name="_Code" model='("DoctorWorkloadService.Task4_Method()", mCode)' /><h3>Нәтиже</h3><partial name="_Bars" model="new BarsVm { Items = method, Scale = scale }" /></section>
+    <section class="lane"><h2>Query Syntax</h2><partial name="_Code" model='("DoctorWorkloadService.Task4_Query()", qCode)' /><h3>Нәтиже</h3><partial name="_Bars" model="new BarsVm { Items = query, Scale = scale }" /></section>
+</div>
+<div class="answer"><span>Жауап</span>@string.Join(" → ", method.Select((d, i) => $"{i + 1}. {d.Doctor} ({d.PatientCount})"))</div>
+<a class="next" asp-page="/Requirements">Келесі: талаптар →</a>

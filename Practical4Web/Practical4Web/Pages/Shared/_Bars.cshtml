@@ -1,0 +1,38 @@
+@model BarsVm
+@{
+    int scale = Math.Max(Model.Scale, 1);
+}
+@if (Model.Items.Count == 0)
+{
+    <div class="empty">
+        <svg viewBox="0 0 120 40" aria-hidden="true"><path d="M0 20h120"/></svg>
+        <p>Нәтиже бос — шартқа сәйкес дәрігер жоқ.</p>
+    </div>
+}
+else
+{
+    <div class="bars @(Model.Threshold != null ? "has-th" : "")">
+        @if (Model.Threshold != null)
+        {
+            var frac = Math.Min(Model.Threshold.Value * 1.0 / scale, 1.0).ToString("0.####", System.Globalization.CultureInfo.InvariantCulture);
+            <div class="th" style="left:calc(50px + (100% - 50px) * @frac)"><span>шек: @Model.Threshold</span></div>
+        }
+        @for (int i = 0; i < Model.Items.Count; i++)
+        {
+            var d = Model.Items[i];
+            var w = d.PatientCount * 100 / scale;
+            var hot = Model.Threshold == null || d.PatientCount > Model.Threshold;
+            <div class="brow @(hot ? "" : "dim")" style="--c:@Ui.Color(d.Doctor);--d:@(i * 120)ms">
+                <span class="ava">@Ui.Initial(d.Doctor)</span>
+                <div class="bmain">
+                    <div class="bname"><b>@d.Doctor</b><span>@d.PatientCount пациент</span></div>
+                    <div class="btrack"><i style="width:@w%"></i></div>
+                    @if (d.Patients.Count > 0)
+                    {
+                        <div class="chips">@foreach (var p in d.Patients) { <em>@p</em> }</div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}

@@ -4,13 +4,8 @@
     ViewData["Title"] = "1-тапсырма";
     var method = Service.Task1_Method();
     var query = Service.Task1_Query();
-}
-<h1>1-тапсырма. Әр дәрігердің қабылдаған пациенттер саны</h1>
-<p class="lead">Пациенттер <code>GroupBy()</code> арқылы дәрігер бойынша топталып, әр топтағы пациенттер <code>Count()</code> арқылы саналады.</p>
-<div class="grid2">
-<section class="box">
-<h2>Method Syntax</h2>
-<pre>var result = patients
+    int scale = Service.MaxPatientCount();
+    var mCode = @"var result = patients
     .GroupBy(p => p.Doctor)
     .Select(g => new DoctorLoad
     {
@@ -18,13 +13,8 @@
         PatientCount = g.Count(),
         Patients = g.Select(p => p.FullName).ToList()
     })
-    .ToList();</pre>
-<h3>Нәтиже</h3>
-<partial name="_LoadTable" model="method" />
-</section>
-<section class="box">
-<h2>Query Syntax</h2>
-<pre>var result = from p in patients
+    .ToList();";
+    var qCode = @"var result = from p in patients
              group p by p.Doctor into g
              select new DoctorLoad
              {
@@ -32,9 +22,19 @@
                  PatientCount = g.Count(),
                  Patients = (from x in g
                              select x.FullName).ToList()
-             };</pre>
-<h3>Нәтиже</h3>
-<partial name="_LoadTable" model="query" />
-</section>
+             };";
+}
+<header class="phead">
+    <span class="num">1</span>
+    <div>
+        <span class="kicker">GroupBy() · Count()</span>
+        <h1>Әр дәрігердің қабылдаған пациенттер саны</h1>
+        <p class="lead">Пациенттер дәрігер бойынша топталады, әр топтағы пациенттер саналады.</p>
+    </div>
+</header>
+<div class="duo">
+    <section class="lane"><h2>Method Syntax</h2><partial name="_Code" model='("DoctorWorkloadService.Task1_Method()", mCode)' /><h3>Нәтиже</h3><partial name="_Bars" model="new BarsVm { Items = method, Scale = scale }" /></section>
+    <section class="lane"><h2>Query Syntax</h2><partial name="_Code" model='("DoctorWorkloadService.Task1_Query()", qCode)' /><h3>Нәтиже</h3><partial name="_Bars" model="new BarsVm { Items = query, Scale = scale }" /></section>
 </div>
-<p class="answer"><b>Жауап:</b> @string.Join("; ", method.Select(d => $"{d.Doctor} — {d.PatientCount}")).</p>
+<div class="answer"><span>Жауап</span>@string.Join(" · ", method.Select(d => $"{d.Doctor} — {d.PatientCount}"))</div>
+<a class="next" asp-page="/Task2">Келесі: 2-тапсырма →</a>

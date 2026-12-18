@@ -1,23 +1,25 @@
 @page
 @{
-    ViewData["Title"] = "Бастапқы деректер";
+    ViewData["Title"] = "Пациенттер";
     var patients = PatientData.Patients.OrderBy(p => p.Id).ToList();
 }
-<h1>Бастапқы деректер жиыны</h1>
-<p class="lead">List&lt;Patient&gt; — @patients.Count() пациент. Барлық тапсырма осы деректермен орындалады.</p>
-<div class="scroll">
-<table>
-    <thead><tr><th>Id</th><th>Аты-жөні</th><th>Жасы</th><th>Жынысы</th><th>Диагнозы</th><th>Бөлімше</th><th>Келген күні</th><th>Дәрігер</th><th>Стационар</th></tr></thead>
-    <tbody>
-    @foreach (var p in patients)
-    {
-        <tr>
-            <td>@p.Id</td><td>@p.FullName</td><td>@p.Age</td><td>@p.Gender</td><td>@p.Diagnosis</td>
-            <td>@p.Department</td><td>@p.VisitDate.ToString("dd.MM.yyyy")</td><td>@p.Doctor</td>
-            <td>@(p.IsHospitalized ? "Иә" : "Жоқ")</td>
-        </tr>
-    }
-    </tbody>
-</table>
+<header class="phead">
+    <span class="kicker">Бастапқы деректер жиыны</span>
+    <h1>Пациенттер · @patients.Count()</h1>
+    <p class="lead">List&lt;Patient&gt; — барлық тапсырма осы деректермен орындалады. Деректер оқу мақсатында ойдан алынған.</p>
+</header>
+<div class="pgrid">
+@foreach (var p in patients)
+{
+    <article class="pcard" style="--c:@Ui.Color(p.Doctor)">
+        <div class="ptop"><span class="pid">#@p.Id</span>@if (p.IsHospitalized) { <span class="tag hot">Стационар</span> } else { <span class="tag">Амбулатория</span> }</div>
+        <h3>@p.FullName</h3>
+        <p class="meta">@p.Age жас · @p.Gender · @p.VisitDate.ToString("dd.MM.yyyy")</p>
+        <dl>
+            <dt>Диагноз</dt><dd>@p.Diagnosis</dd>
+            <dt>Бөлімше</dt><dd>@p.Department</dd>
+        </dl>
+        <div class="pdoc"><span class="ava">@Ui.Initial(p.Doctor)</span>@p.Doctor</div>
+    </article>
+}
 </div>
-<p class="note">Медициналық деректер оқу мақсатында ойдан алынған.</p>

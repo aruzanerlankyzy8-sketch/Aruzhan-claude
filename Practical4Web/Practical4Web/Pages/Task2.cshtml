@@ -5,13 +5,7 @@
     var max = Service.MaxPatientCount();
     var method = Service.Task2_Method();
     var query = Service.Task2_Query();
-}
-<h1>2-тапсырма. Ең көп пациент қабылдаған дәрігер</h1>
-<p class="lead"><code>Max()</code> ең үлкен пациент санын табады: <b>@max</b>. Содан кейін сол санға тең дәрігерлер таңдалады — нәтиже тең болса, бәрі көрсетіледі.</p>
-<div class="grid2">
-<section class="box">
-<h2>Method Syntax</h2>
-<pre>int max = patients
+    var mCode = @"int max = patients
     .GroupBy(p => p.Doctor)
     .Max(g => g.Count());
 
@@ -23,13 +17,8 @@ var result = patients
         Doctor = g.Key,
         PatientCount = g.Count()
     })
-    .ToList();</pre>
-<h3>Нәтиже</h3>
-<partial name="_LoadTable" model="method" />
-</section>
-<section class="box">
-<h2>Query Syntax</h2>
-<pre>var groups = from p in patients
+    .ToList();";
+    var qCode = @"var groups = from p in patients
              group p by p.Doctor into g
              select new DoctorLoad
              {
@@ -42,9 +31,30 @@ int max = (from d in groups
 
 var result = from d in groups
              where d.PatientCount == max
-             select d;</pre>
-<h3>Нәтиже</h3>
-<partial name="_LoadTable" model="query" />
-</section>
+             select d;";
+}
+<header class="phead">
+    <span class="num">2</span>
+    <div>
+        <span class="kicker">Max()</span>
+        <h1>Ең көп пациент қабылдаған дәрігер</h1>
+        <p class="lead"><code>Max()</code> ең үлкен санды табады — <b>@max</b>. Нәтиже тең болғандықтан, екі дәрігер де көшбасшы.</p>
+    </div>
+</header>
+<div class="winners">
+@foreach (var d in method)
+{
+    <div class="winner" style="--c:@Ui.Color(d.Doctor)">
+        <span class="crown">♛</span>
+        <span class="ava big">@Ui.Initial(d.Doctor)</span>
+        <b>@d.Doctor</b>
+        <span class="score">@d.PatientCount <small>пациент</small></span>
+    </div>
+}
 </div>
-<p class="answer"><b>Жауап:</b> Max = @max. Ең көп пациент қабылдаған: @string.Join(" және ", method.Select(d => d.Doctor)).</p>
+<div class="duo">
+    <section class="lane"><h2>Method Syntax</h2><partial name="_Code" model='("DoctorWorkloadService.Task2_Method()", mCode)' /><h3>Нәтиже</h3><partial name="_Bars" model="new BarsVm { Items = method, Scale = max }" /></section>
+    <section class="lane"><h2>Query Syntax</h2><partial name="_Code" model='("DoctorWorkloadService.Task2_Query()", qCode)' /><h3>Нәтиже</h3><partial name="_Bars" model="new BarsVm { Items = query, Scale = max }" /></section>
+</div>
+<div class="answer"><span>Жауап</span>Max = @max · @string.Join(" және ", method.Select(d => d.Doctor))</div>
+<a class="next" asp-page="/Task3">Келесі: 3-тапсырма →</a>

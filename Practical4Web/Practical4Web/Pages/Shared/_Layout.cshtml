@@ -3,30 +3,46 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] — 4-практикалық жұмыс</title>
+    <title>@ViewData["Title"] — Емхана · LINQ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;800&family=JetBrains+Mono&display=swap" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
+@{
+    var page = ViewContext.RouteData.Values["page"]?.ToString() ?? "/Index";
+    var items = new (string Page, string Label, string Icon)[]
+    {
+        ("/Index", "Басты бет", "M3 11l9-8 9 8v10h-6v-6H9v6H3z"),
+        ("/Patients", "Пациенттер", "M12 12a4 4 0 100-8 4 4 0 000 8zm-8 9a8 8 0 0116 0z"),
+        ("/Task1", "1 · Санау", "M4 20V10m6 10V4m6 16v-7m4 7H2"),
+        ("/Task2", "2 · Көшбасшы", "M3 18h18l-2-10-5 4-2-7-2 7-5-4z"),
+        ("/Task3", "3 · Сүзгі", "M3 5h18l-7 8v6l-4 2v-8z"),
+        ("/Task4", "4 · Рейтинг", "M8 21h8m-4-4v4M6 4h12v5a6 6 0 01-12 0zM6 6H3a3 3 0 003 4m12-4h3a3 3 0 01-3 4"),
+        ("/Requirements", "Талаптар", "M9 12l2 2 4-4M5 3h14v18H5z")
+    };
+}
 <body>
-    <header class="site">
-        <div class="wrap">
-            <a class="brand" asp-page="/Index">Емхана АЖ · LINQ</a>
-            <nav>
-                <a asp-page="/Index">Басты бет</a>
-                <a asp-page="/Patients">Деректер</a>
-                <a asp-page="/Task1">1-тапсырма</a>
-                <a asp-page="/Task2">2-тапсырма</a>
-                <a asp-page="/Task3">3-тапсырма</a>
-                <a asp-page="/Task4">4-тапсырма</a>
-                <a asp-page="/Requirements">Талаптар</a>
-            </nav>
+    <aside class="side">
+        <a class="logo" asp-page="/Index">
+            <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#ff6b5b"/><path d="M17 9h6v8h8v6h-8v8h-6v-8H9v-6h8z" fill="#fff"/></svg>
+            <span>Ақылды<br/>емхана</span>
+        </a>
+        <nav>
+            @foreach (var it in items)
+            {
+                <a asp-page="@it.Page" class="@(page == it.Page ? "on" : "")">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="@it.Icon"/></svg>@it.Label
+                </a>
+            }
+        </nav>
+        <div class="pulse" aria-hidden="true">
+            <svg viewBox="0 0 200 40"><path d="M0 20h60l8-14 10 28 8-22 6 8h108"/></svg>
+            <span>LINQ · C# · .NET 8</span>
         </div>
-    </header>
-    <main class="wrap">
+    </aside>
+    <main>
         @RenderBody()
+        <footer>4-практикалық жұмыс · Дәрігерлердің жұмыс жүктемесін есептеу · Медициналық деректер оқу мақсатында ойдан алынған.</footer>
     </main>
-    <footer class="wrap">
-        4-практикалық жұмыс. Дәрігерлердің жұмыс жүктемесін есептеу · C#, ASP.NET Core Razor Pages, LINQ ·
-        Медициналық деректер оқу мақсатында ойдан алынған.
-    </footer>
 </body>
 </html>

@@ -1,0 +1,7 @@
+@model (string Title, string Code)
+<div class="term">
+    <div class="tbar"><i></i><i></i><i></i><span>@Model.Title</span>
+        <button type="button" class="copy" onclick="navigator.clipboard?.writeText(this.closest('.term').querySelector('code').innerText);this.textContent='Көшірілді ✓'">Көшіру</button>
+    </div>
+    <pre><code>@Model.Code</code></pre>
+</div>
