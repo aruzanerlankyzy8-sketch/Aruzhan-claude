@@ -42,7 +42,15 @@ public class Program
 
         new Patient { Id=5, FullName="Беков Арман", Age=70, Gender="Ер", Diagnosis="Қант диабеті",
             Department="Эндокринология", VisitDate=new DateTime(2026,12,5),
-            Doctor="Серік дәрігер", IsHospitalized=true }
+            Doctor="Серік дәрігер", IsHospitalized=true },
+
+        new Patient { Id=6, FullName="Жұмабаева Сәуле", Age=52, Gender="Әйел", Diagnosis="Қалқанша без ауруы",
+            Department="Эндокринология", VisitDate=new DateTime(2026,12,6),
+            Doctor="Серік дәрігер", IsHospitalized=false },
+
+        new Patient { Id=7, FullName="Тоқтаров Бауыржан", Age=38, Gender="Ер", Diagnosis="Гастрит",
+            Department="Гастроэнтерология", VisitDate=new DateTime(2026,12,7),
+            Doctor="Ахметов дәрігер", IsHospitalized=false }
     };
 
     public static void Main()
