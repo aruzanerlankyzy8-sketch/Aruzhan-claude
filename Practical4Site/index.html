@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>&#x411;&#x430;&#x441;&#x442;&#x44B; &#x431;&#x435;&#x442; — Емхана · LINQ</title>
+    <meta name="claude:search" content="Multi-page website for a C# LINQ practical work on clinic doctors' workload. Shows an ECG-style monitor with key numbers, doctor cards, and four task pages with method and query syntax code beside their results, a threshold filter, a podium ranking and a requirements checklist. Teal and coral medical dashboard look.">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;800&family=JetBrains+Mono&display=swap" />
+    <link rel="stylesheet" href="css/site.css" />
+</head>
+<body>
+    <aside class="side">
+        <a class="logo" href="index.html">
+            <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#ff6b5b"/><path d="M17 9h6v8h8v6h-8v8h-6v-8H9v-6h8z" fill="#fff"/></svg>
+            <span>Ақылды<br/>емхана</span>
+        </a>
+        <nav>
+                <a class="on" href="index.html">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>&#x411;&#x430;&#x441;&#x442;&#x44B; &#x431;&#x435;&#x442;
+                </a>
+                <a class="" href="patients.html">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zm-8 9a8 8 0 0116 0z"/></svg>&#x41F;&#x430;&#x446;&#x438;&#x435;&#x43D;&#x442;&#x442;&#x435;&#x440;
+                </a>
+                <a class="" href="task1.html">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg>1 &#xB7; &#x421;&#x430;&#x43D;&#x430;&#x443;
+                </a>
+                <a class="" href="task2.html">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18l-2-10-5 4-2-7-2 7-5-4z"/></svg>2 &#xB7; &#x41A;&#x4E9;&#x448;&#x431;&#x430;&#x441;&#x448;&#x44B;
+                </a>
+                <a class="" href="task3.html">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>3 &#xB7; &#x421;&#x4AF;&#x437;&#x433;&#x456;
+                </a>
+                <a class="" href="task4.html">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8m-4-4v4M6 4h12v5a6 6 0 01-12 0zM6 6H3a3 3 0 003 4m12-4h3a3 3 0 01-3 4"/></svg>4 &#xB7; &#x420;&#x435;&#x439;&#x442;&#x438;&#x43D;&#x433;
+                </a>
+                <a class="" href="requirements.html">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-4M5 3h14v18H5z"/></svg>&#x422;&#x430;&#x43B;&#x430;&#x43F;&#x442;&#x430;&#x440;
+                </a>
+        </nav>
+        <div class="pulse" aria-hidden="true">
+            <svg viewBox="0 0 200 40"><path d="M0 20h60l8-14 10 28 8-22 6 8h108"/></svg>
+            <span>LINQ · C# · .NET 8</span>
+        </div>
+    </aside>
+    <main>
+        <section class="hero">
+    <div class="hero-text">
+        <span class="kicker">4-практикалық жұмыс</span>
+        <h1>Дәрігерлердің жұмыс жүктемесі</h1>
+        <p class="lead">Ең көп жүктеме — <b>2 пациент</b>: &#x421;&#x435;&#x440;&#x456;&#x43A; &#x434;&#x4D9;&#x440;&#x456;&#x433;&#x435;&#x440; &#x436;&#x4D9;&#x43D;&#x435; &#x49A;&#x430;&#x441;&#x44B;&#x43C;&#x43E;&#x432;&#x430; &#x434;&#x4D9;&#x440;&#x456;&#x433;&#x435;&#x440;. Барлығы 5 пациент, 3 дәрігер.</p>
+        <div class="ops">
+            <span>GroupBy()</span><span>Count()</span><span>Max()</span><span>OrderByDescending()</span>
+        </div>
+    </div>
+    <div class="monitor" aria-label="Көрсеткіштер">
+        <div class="mtop"><span class="rec"></span>LIVE · LINQ монитор</div>
+        <svg class="ecg" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 60h90l12-30 16 70 14-60 10 20h110l12-30 16 70 14-60 10 20h110l12-30 16 70 14-60 10 20h124"/>
+        </svg>
+        <div class="vitals">
+            <div class="v g"><small>ПАЦИЕНТ · Count()</small><b>5</b></div>
+            <div class="v y"><small>ДӘРІГЕР · GroupBy()</small><b>3</b></div>
+            <div class="v r"><small>MAX · Max()</small><b>2</b></div>
+            <div class="v c"><small>&gt; 2 ПАЦИЕНТ</small><b>0</b></div>
+        </div>
+    </div>
+</section>
+
+<h2 class="sec">Дәрігерлер</h2>
+<div class="docs">
+    <article class="doc" style="--c:#12b5a6">
+ <span class="crown" title="Ең көп жүктеме">♛</span>         <span class="ava big">&#x49A;</span>
+        <h3>&#x49A;&#x430;&#x441;&#x44B;&#x43C;&#x43E;&#x432;&#x430; &#x434;&#x4D9;&#x440;&#x456;&#x433;&#x435;&#x440;</h3>
+        <div class="ring" style="--p:100">
+            <b>2</b><small>пациент</small>
+        </div>
+        <div class="chips"> <em>&#x421;&#x435;&#x439;&#x456;&#x442;&#x43E;&#x432;&#x430; &#x410;&#x439;&#x433;&#x4AF;&#x43B;</em>  <em>&#x41E;&#x43C;&#x430;&#x440;&#x43E;&#x432; &#x414;&#x430;&#x43D;&#x438;&#x44F;&#x440;</em> </div>
+    </article>
+    <article class="doc" style="--c:#ff6b5b">
+ <span class="crown" title="Ең көп жүктеме">♛</span>         <span class="ava big">&#x421;</span>
+        <h3>&#x421;&#x435;&#x440;&#x456;&#x43A; &#x434;&#x4D9;&#x440;&#x456;&#x433;&#x435;&#x440;</h3>
+        <div class="ring" style="--p:100">
+            <b>2</b><small>пациент</small>
+        </div>
+        <div class="chips"> <em>&#x410;&#x43B;&#x438;&#x435;&#x432; &#x41D;&#x4B1;&#x440;&#x43B;&#x430;&#x43D;</em>  <em>&#x411;&#x435;&#x43A;&#x43E;&#x432; &#x410;&#x440;&#x43C;&#x430;&#x43D;</em> </div>
+    </article>
+    <article class="doc" style="--c:#f5a623">
+        <span class="ava big">&#x410;</span>
+        <h3>&#x410;&#x445;&#x43C;&#x435;&#x442;&#x43E;&#x432; &#x434;&#x4D9;&#x440;&#x456;&#x433;&#x435;&#x440;</h3>
+        <div class="ring" style="--p:50">
+            <b>1</b><small>пациент</small>
+        </div>
+        <div class="chips"> <em>&#x41C;&#x4B1;&#x440;&#x430;&#x442;&#x43E;&#x432;&#x430; &#x4D8;&#x43B;&#x438;&#x44F;</em> </div>
+    </article>
+</div>
+
+<h2 class="sec">Тапсырмалар</h2>
+<div class="tasks">
+    <a class="tcard" href="task1.html"><span>1</span><b>Әр дәрігердің пациенттер саны</b><small>GroupBy() · Count()</small></a>
+    <a class="tcard" href="task2.html"><span>2</span><b>Ең көп пациент қабылдаған дәрігер</b><small>Max()</small></a>
+    <a class="tcard" href="task3.html"><span>3</span><b>Пациент саны 2-ден жоғары дәрігерлер</b><small>Where() · Count()</small></a>
+    <a class="tcard" href="task4.html"><span>4</span><b>Жұмыс жүктемесі бойынша сұрыптау</b><small>OrderByDescending()</small></a>
+</div>
+
+        <footer>4-практикалық жұмыс · Дәрігерлердің жұмыс жүктемесін есептеу · Медициналық деректер оқу мақсатында ойдан алынған.</footer>
+    </main>
+</body>
+</html>
