@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Телемедицина: ауызша жаттығу</title>
+<meta name="claude:search" content="Телемедицина пәнінен ауызша емтиханға дайындалуға арналған жаттықтырғыш: 30 сұрақтың толық ауызша жауаптары. Алдымен жауапты оқисыз, содан кейін микрофонмен немесе жазып жауап бересіз, ал Claude оны үлгі жауаппен салыстырып, дұрыс, ұмытылған және қате тұстарын көрсетеді. Ақ фондағы көк және қызыл медициналық стильдегі оқу беті.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1622);--ink:light-dark(#0f1b2a,#e8eef5);--mut:light-dark(#4a5a6c,#9fb0c2);--blue:light-dark(#0b5cad,#4d9bea);--blueb:light-dark(#e7f0fa,#13263b);--red:light-dark(#d62839,#ff5a69);--line:light-dark(#d5dfea,#243649);--card:light-dark(#ffffff,#122133);--ok:light-dark(#0b7a4b,#3fcf8e);--warn:light-dark(#a15c00,#f0b35a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--blue);color:#fff;padding:18px max(5vw,16px) 16px}
+.in{max-width:900px;margin:0 auto}
+h1{font-size:clamp(26px,4.6vw,40px);line-height:1.08;margin:0 0 4px;font-weight:800}
+header p{margin:0;opacity:.92}
+.qnav{display:flex;gap:8px;align-items:center;margin-top:14px}
+.qnav select{flex:1;font:600 16px Inter,sans-serif;min-height:46px;border-radius:10px;border:0;padding:0 10px;background:#fff;color:#0f1b2a}
+.qnav button{min-width:46px;min-height:46px;border-radius:10px;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:20px;cursor:pointer}
+main{padding:18px max(5vw,16px) 48px}
+.dots{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:16px}
+.dots button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-size:12px;font-weight:600;cursor:pointer;padding:0}
+.dots button.cur{outline:2px solid var(--blue);color:var(--ink)}
+.dots .g{background:var(--ok);border-color:var(--ok);color:#fff}.dots .m{background:var(--warn);border-color:var(--warn);color:#fff}.dots .b{background:var(--red);border-color:var(--red);color:#fff}
+h2{font-size:clamp(21px,3.2vw,28px);line-height:1.2;margin:0 0 14px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:16px}
+.steps button{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer;padding:4px}
+.steps button[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.keys{background:var(--blueb);border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:15px}
+.keys b{color:var(--blue)}
+.par{margin:0 0 14px}
+.par h3{margin:0 0 2px;font-size:14px;color:var(--blue);font-weight:700}
+.par p{margin:0;font-size:17px}
+.par.now h3{color:var(--red)}
+.go{min-height:52px;padding:0 24px;border-radius:12px;border:0;background:var(--blue);color:#fff;font:600 17px Inter,sans-serif;cursor:pointer}
+.go.alt{background:var(--card);color:var(--blue);border:2px solid var(--blue)}
+.go:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+textarea{width:100%;min-height:200px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:17px/1.55 Inter,sans-serif;padding:14px;resize:vertical}
+.mic{min-height:64px;min-width:64px;border-radius:32px;border:0;background:var(--red);color:#fff;font:700 17px Inter,sans-serif;padding:0 26px;cursor:pointer;display:inline-flex;align-items:center;gap:10px}
+.mic.on{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px color-mix(in srgb,var(--red) 25%,transparent)}}
+@media(prefers-reduced-motion:reduce){.mic.on{animation:none}}
+.note{font-size:14px;color:var(--mut);margin:8px 0 0}
+.peek{margin-top:10px}
+.peek summary{cursor:pointer;color:var(--blue);font-weight:600;min-height:44px;display:flex;align-items:center}
+.res{margin-top:6px}
+.score{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.score .n{font-size:clamp(52px,11vw,84px);font-weight:800;line-height:1}
+.score .l{font-size:20px;font-weight:700}
+.box{border-radius:12px;padding:12px 16px;margin:10px 0}
+.box h3{margin:0 0 6px;font-size:16px}
+.box ul{margin:0;padding-left:20px}.box li{margin:4px 0}
+.box.g{background:color-mix(in srgb,var(--ok) 11%,transparent)}.box.g h3{color:var(--ok)}
+.box.m{background:color-mix(in srgb,var(--warn) 13%,transparent)}.box.m h3{color:var(--warn)}
+.box.b{background:color-mix(in srgb,var(--red) 10%,transparent)}.box.b h3{color:var(--red)}
+.box.t{background:var(--blueb)}.box.t h3{color:var(--blue)}
+.err{color:var(--red);font-weight:600}
+.src{font-size:13px;color:var(--mut);margin-top:30px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>Телемедицина: ауызша жаттығу</h1>
+<p>Алдымен жауапты оқыңыз, содан кейін дауыстап айтыңыз, Claude тексереді.</p>
+<div class="qnav"><button id="pv" aria-label="Алдыңғы сұрақ">‹</button><select id="sel" aria-label="Сұрақ"></select><button id="nx" aria-label="Келесі сұрақ">›</button></div>
+</div></header>
+<main><div class="in">
+<div class="dots" id="dots" aria-label="Нәтижелер"></div>
+<h2 id="qt">Жүктелуде…</h2>
+<div class="steps" role="tablist">
+<button id="s1" role="tab" aria-selected="true">1. Оқу</button>
+<button id="s2" role="tab" aria-selected="false">2. Айту</button>
+<button id="s3" role="tab" aria-selected="false">3. Нәтиже</button>
+</div>
+
+<section id="v1">
+<div class="keys"><b>Кілт сөздер:</b> <span id="k1"></span></div>
+<div id="ans"></div>
+<div class="row"><button class="go" id="toSay">Дайынмын, айтамын →</button></div>
+</section>
+
+<section id="v2" hidden>
+<div class="row" style="margin-top:0"><button class="mic" id="mic" hidden><span id="micT">🎤 Айту</span></button><span id="micS" class="note"></span></div>
+<p class="note" id="micNote">Телефонда пернетақтадағы 🎤 микрофон белгісін басып, жауабыңызды қазақша айтыңыз. Сөздеріңіз төмендегі өріске жазылады. Қолмен жазуға да болады.</p>
+<textarea id="say" placeholder="Жауабыңыз осында шығады…"></textarea>
+<details class="peek"><summary>Кілт сөздерді көру (көмек)</summary><div class="keys" id="k2"></div></details>
+<div class="row"><button class="go" id="check">Тексеру</button><button class="go alt" id="clr">Тазалау</button></div>
+<p class="note" id="chkNote"></p>
+</section>
+
+<section id="v3" hidden>
+<div id="res" class="res"></div>
+<div class="row"><button class="go" id="again">Қайта айту</button><button class="go alt" id="next2">Келесі сұрақ →</button></div>
+</section>
+
+<p class="src">Үлгі жауаптардағы заң нормалары adilet.zan.kz бойынша 21.12.2026 тексерілген: Денсаулық сақтау кодексі, ДСМ-12, ДСМ-39, ДСМ-80 бұйрықтары, Үкіметтің №945 қаулысы. Тарихи деректер оқу материалдарынан алынған. Тексеруді Claude жасайды, сондықтан бағасы шамамен ғана, нақты баға емес.</p>
+</div></main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K='tm-oral-v1';
+let D=[],S={i:0,step:1,said:{},res:{}};
+try{const s=JSON.parse(localStorage.getItem(K)||'null');if(s){S.res=s.res||{};S.said=s.said||{};S.i=s.i|0}}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify({res:S.res,said:S.said,i:S.i}))}catch(e){}};
+const cls=n=>n>=80?'g':n>=60?'m':'b';
+const letter=n=>n>=95?'A':n>=90?'A-':n>=85?'B+':n>=80?'B':n>=75?'B-':n>=70?'C+':n>=65?'C':n>=60?'C-':n>=55?'D+':n>=50?'D-':n>=25?'FX':'F';
+function dots(){$('dots').innerHTML=D.map((_,j)=>{const r=S.res[j];return '<button data-j="'+j+'" class="'+(j===S.i?'cur ':'')+(r?cls(r.score):'')+'" aria-label="'+(j+1)+'-сұрақ'+(r?', '+r.score+' балл':'')+'">'+(j+1)+'</button>'}).join('');
+ $('dots').querySelectorAll('button').forEach(b=>b.onclick=()=>open(+b.dataset.j,1))}
+function open(i,step){S.i=(i+D.length)%D.length;S.step=step||1;save();draw();scrollTo({top:0})}
+function draw(){
+ const d=D[S.i];if(!d)return;
+ $('sel').value=S.i;$('qt').textContent=(S.i+1)+'. '+d.q;
+ dots();
+ [1,2,3].forEach(n=>{$('v'+n).hidden=S.step!==n;$('s'+n).setAttribute('aria-selected',S.step===n)});
+ $('k1').textContent=d.k;$('k2').textContent=d.k;
+ $('ans').innerHTML=d.p.map(([h,t])=>'<div class="par'+(/Қазір|Бұрын/.test(h)?' now':'')+'"><h3>'+esc(h)+'</h3><p>'+esc(t)+'</p></div>').join('');
+ if(document.activeElement!==$('say'))$('say').value=S.said[S.i]||'';
+ $('chkNote').textContent='';
+ drawRes();
+}
+function drawRes(){
+ const r=S.res[S.i],el=$('res');
+ if(!r){el.innerHTML='<p class="note">Бұл сұраққа әлі жауап бермедіңіз. «2. Айту» бөліміне өтіңіз.</p>';return}
+ const li=a=>(a&&a.length?'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="note" style="margin:0">—</p>');
+ el.innerHTML='<div class="score"><span class="n" style="color:var(--'+(cls(r.score)==='g'?'ok':cls(r.score)==='m'?'warn':'red')+')">'+esc(r.score)+'</span><span class="l">'+esc(letter(r.score))+' · '+esc(r.verdict||'')+'</span></div>'+
+ '<div class="box g"><h3>✓ Дұрыс айттыңыз</h3>'+li(r.correct)+'</div>'+
+ '<div class="box m"><h3>⚠ Айтпай кеттіңіз</h3>'+li(r.missing)+'</div>'+
+ '<div class="box b"><h3>✗ Қате айтылды</h3>'+li(r.wrong)+'</div>'+
+ '<div class="box t"><h3>💡 Кеңес</h3><p style="margin:0">'+esc(r.tip||'')+'</p></div>'+
+ '<details class="peek"><summary>Сіздің жауабыңыз</summary><p>'+esc(S.said[S.i]||'')+'</p></details>';
+}
+let sample=null,dict=null,listening=false;
+async function check(){
+ const txt=$('say').value.trim();
+ if(txt.split(/\s+/).length<5){$('chkNote').textContent='Жауабыңыз тым қысқа. Кемінде бір-екі сөйлем айтыңыз.';return}
+ S.said[S.i]=txt;save();
+ if(!sample){$('chkNote').innerHTML='<span class="err">Бұл жерде автоматты тексеру қолжетімсіз. Үлгі жауаппен өзіңіз салыстырыңыз («1. Оқу»).</span>';return}
+ const d=D[S.i];
+ $('check').disabled=true;$('chkNote').textContent='Claude тексеріп жатыр…';
+ const ref=d.p.map(([h,t])=>h+': '+t).join('\n');
+ const prompt='Сен медициналық университеттің «Денсаулық сақтау жүйесіндегі телемедициналық технологиялар» пәні бойынша мейірімді, бірақ әділ емтихан алушысың. Студенттің ауызша жауабын үлгі жауаппен салыстырып бағала.\n\nСҰРАҚ: '+d.q+'\n\nҮЛГІ ЖАУАП (заңдар adilet.zan.kz бойынша тексерілген, нақты деректер үшін осыған сүйен):\n'+ref+'\n\nСТУДЕНТТІҢ ЖАУАБЫ (дауыстан мәтінге айналдырылған, сондықтан емле қателері мен сөздердің дұрыс танылмауы мүмкін, оларды есепке алма; қазақ-орыс аралас сөйлесе де болады):\n"""'+txt+'"""\n\nБАҒАЛАУ ЕРЕЖЕЛЕРІ:\n- Сөзбе-сөз сәйкестік талап етілмейді, мағынасы дұрыс болса жеткілікті.\n- Балл 0–100: негізгі анықтама, заң (бап, бұйрық нөмірі, күні), негізгі тізімдер, мысал, қазіргі жағдай (2026 өзгерістері) қаншалықты қамтылғанына қарай.\n- Нақты фактілік қате (қате бап нөмірі, қате мерзім, қате сан, шатастырылған ұғым) болса, оны wrong тізіміне жаз және дұрысын көрсет.\n- Барлық мәтін қазақ тілінде, қысқа, студентке түсінікті болсын.\n\nТек мына JSON-ды қайтар:\n{"score": сан 0-100, "verdict": "2-5 сөздік жалпы баға", "correct": ["дұрыс айтылған негізгі ойлар, 2-6 пункт"], "missing": ["айтылмаған маңызды ойлар, ең маңыздысынан бастап, 0-6 пункт"], "wrong": ["«студент айтқаны» → дұрысы: ... түрінде, 0-4 пункт"], "tip": "келесі жолы балды көтеру үшін бір-екі сөйлемдік нақты кеңес"}';
+ try{
+  const r=await sample.json(prompt,{modelTier:'default'});
+  const sc=Math.max(0,Math.min(100,Math.round(+r.score||0)));
+  S.res[S.i]={score:sc,verdict:String(r.verdict||''),correct:[].concat(r.correct||[]).map(String),missing:[].concat(r.missing||[]).map(String),wrong:[].concat(r.wrong||[]).map(String),tip:String(r.tip||'')};
+  save();S.step=3;draw();scrollTo({top:0});
+ }catch(e){
+  const c=e&&e.code;
+  $('chkNote').innerHTML='<span class="err">'+(c==='rate_limited'?'Тым көп сұрау жіберілді. Бір минуттан кейін қайталап көріңіз.':c==='not_granted'?'Тексеруге рұқсат берілмеді.':'Тексеру сәтсіз аяқталды. Қайталап көріңіз.')+'</span>';
+ }finally{$('check').disabled=false}
+}
+function setMic(on){listening=on;$('mic').classList.toggle('on',on);$('micT').textContent=on?'⏹ Тоқтату':'🎤 Айту';$('micS').textContent=on?'Тыңдап тұрмын… қазақша айтыңыз':''}
+let base='';
+$('mic').onclick=()=>{
+ if(!dict)return;
+ if(listening){dict.stop().catch(()=>{});return}
+ base=$('say').value.trim();
+ dict.start().catch(e=>{setMic(false);$('micS').textContent=e&&e.code==='not_granted'?'Микрофонға рұқсат жоқ. Пернетақтадағы микрофонды пайдаланыңыз.':'Микрофон қосылмады, қайталап көріңіз.';if(e&&e.code==='not_granted')$('mic').hidden=true});
+ setMic(true);
+};
+$('s1').onclick=()=>{S.step=1;draw()};$('s2').onclick=()=>{S.step=2;draw()};$('s3').onclick=()=>{S.step=3;draw()};
+$('toSay').onclick=()=>{S.step=2;draw();scrollTo({top:0})};
+$('again').onclick=()=>{S.said[S.i]='';save();S.step=2;draw()};
+$('next2').onclick=()=>open(S.i+1,1);
+$('pv').onclick=()=>open(S.i-1,1);$('nx').onclick=()=>open(S.i+1,1);
+$('sel').onchange=e=>open(+e.target.value,1);
+$('check').onclick=check;
+$('clr').onclick=()=>{$('say').value='';S.said[S.i]='';save()};
+$('say').addEventListener('input',e=>{S.said[S.i]=e.target.value;save()});
+addEventListener('claude:export',e=>e.detail.setRows('#ans',D.map((d,j)=>({'№':String(j+1),'Сұрақ':d.q,'Кілт сөздер':d.k,'Үлгі жауап':d.p.map(p=>p[0]+': '+p[1]).join(' '),'Балл':S.res[j]?String(S.res[j].score):''}))));
+fetch('data.json').then(r=>r.json()).then(j=>{
+ D=j;$('sel').innerHTML=D.map((d,i)=>'<option value="'+i+'">'+(i+1)+'. '+esc(d.q)+'</option>').join('');
+ const H=window.claude&&window.claude.hot;
+ if(H&&H.snapshot)H.snapshot(()=>({i:S.i,step:S.step}));
+ const start=x=>{if(x&&typeof x.i==='number'){S.i=x.i;S.step=x.step||1}draw()};
+ if(H&&H.ready)H.ready(start);else start(H&&H.data);
+}).catch(()=>{$('qt').textContent='Деректер жүктелмеді. Бетті жаңартыңыз.'});
+if(window.claude&&window.claude.use){
+ window.claude.use('sample').then(s=>{sample=s;if(!s)$('chkNote').textContent='Автоматты тексеру бұл жерде қолжетімсіз: claude.ai-да өз аккаунтыңызбен ашыңыз.'});
+ window.claude.use('dictation').then(d=>{if(!d)return;dict=d;$('mic').hidden=false;$('micNote').textContent='«🎤 Айту» батырмасын басып сөйлеңіз, тағы басқанда тоқтайды. Немесе телефон пернетақтасындағы микрофонды, не қолмен жазуды пайдаланыңыз.';
+  d.onPartial(({text})=>{$('say').value=(base?base+' ':'')+text});
+  d.onFinal(({text})=>{base=(base?base+' ':'')+text;$('say').value=base;S.said[S.i]=base;save()});
+  d.onState(({state})=>setMic(state==='listening'));
+ });
+}
+}
+</script>
+</body>
+</html>
