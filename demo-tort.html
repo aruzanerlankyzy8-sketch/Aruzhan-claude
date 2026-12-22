@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Торт шебері демо сайты</title>
+<meta name="claude:search" content="Kazakh-language demo landing page for a fictional home cake baker. Blueberry, butter-yellow and cherry colours with drawn cakes, a menu with prices, fillings, ordering steps, delivery and questions. A portfolio example of a Taplink-style small business site, also called a лендинг or link-in-bio page.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--blue:#2a2668;--butter:#ffdf7e;--cherry:#d81f42;--milk:#fffdf8}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:var(--butter);color:var(--blue);font:400 17px/1.5 Rubik,Arial,sans-serif;overflow-x:clip}
+section,header,footer{padding:56px max(18px,calc(50vw - 270px))}
+h1,h2,h3,p{margin:0}h1,h2{font-weight:900;line-height:1.04;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(42px,12.4vw,66px)}h2{font-size:clamp(33px,9.4vw,46px);margin-bottom:24px}h3{font-size:21px;line-height:1.2}
+header{padding-top:24px;padding-bottom:44px;text-align:center}
+.logo{font-weight:900;font-size:20px;margin-bottom:26px}
+svg{display:block;width:100%;height:auto}.big{max-width:430px;margin:4px auto 10px}
+.lead{font-size:19px;margin:0 auto 22px;max-width:25em}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:62px;border:0;border-radius:99px;background:var(--cherry);color:#fff;font:700 18px Rubik,Arial,sans-serif;cursor:pointer;padding:10px 24px}
+.btn:hover{background:#b91536}.btn:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.blue{background:var(--blue);color:#fff}.milk{background:var(--milk)}
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 16px}
+.menu svg{background:var(--butter);border-radius:22px;padding:8px;margin-bottom:12px}
+.menu b{display:block;font-size:20px;color:var(--cherry);margin-top:4px}.menu p{font-size:15px}
+.fill{display:flex;align-items:center;gap:18px;padding:16px 0;border-top:1px solid #5a55a3}
+.fill i{flex:none;width:76px;height:56px;border-radius:8px}.fill p{color:#d9d6f5}
+ol{margin:0;padding:0;list-style:none;counter-reset:n}
+ol li{counter-increment:n;display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;padding-bottom:24px}
+ol li::before{content:counter(n);width:52px;height:52px;border-radius:50%;background:var(--blue);color:var(--butter);display:grid;place-items:center;font-weight:900;font-size:22px}
+details{border-top:1px solid #cfcbe6}summary{cursor:pointer;padding:18px 0;font-weight:700;font-size:18px}details p{padding-bottom:18px}
+.blue .btn:focus-visible{outline-color:#fff}
+footer{background:var(--blue);color:#d9d6f5;font-size:15px;text-align:center;padding-block:0 40px}footer a{color:var(--butter)}
+#msg{position:fixed;left:16px;right:16px;bottom:18px;max-width:460px;margin:auto;background:#fff;color:var(--blue);padding:16px;border-radius:16px;text-align:center;box-shadow:0 8px 30px #0006}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header><p class="logo">Тәтті күн</p><h1>Мерекеңізге үйде піскен торт</h1><div class="big" id="hero"></div>
+<p class="lead">Алматыда тапсырыспен жасаймын. 2&nbsp;күнде дайын, бағасы 9 000 ₸/кг-нан</p><button class="btn">Торт тапсырыс беру</button></header>
+<section class="milk"><h2>Қай торт сізге керек?</h2><div class="menu" id="menu"></div></section>
+<section class="blue"><h2>Ішіндегі салмасы</h2><div id="fill"></div></section>
+<section><h2>Тапсырыс қалай беріледі</h2><ol>
+<li><div><h3>Күнін жазасыз</h3><p>Мереке күні, қонақ саны және ұнаған торт</p></div></li>
+<li><div><h3>Дизайнын келісеміз</h3><p>Эскиз бен нақты бағасын жіберемін</p></div></li>
+<li><div><h3>Алдын ала төлем, 50%</h3><p>Содан кейін күніңіз сізге брондалады</p></div></li>
+<li><div><h3>Тортты аласыз</h3><p>Өзіңіз алып кетесіз немесе жеткіземін</p></div></li></ol></section>
+<section class="milk"><h2>Жиі сұрақтар</h2>
+<details open><summary>Неше келі тапсырыс берейін?</summary><p>Бір адамға шамамен 150–200 грамм есептеңіз. 10 қонаққа 2 келі жетеді.</p></details>
+<details><summary>Жеткізу қанша тұрады?</summary><p>Қала ішінде 1 500 ₸-ден. Ауданыңызды жазсаңыз, нақты айтамын.</p></details>
+<details><summary>Аллергия болса ше?</summary><p>Тапсырыс бергенде міндетті түрде жазыңыз. Құрамын толық айтамын. Ас үйде жаңғақ, сүт, жұмыртқа және ұн қолданылады.</p></details></section>
+<section class="blue" style="text-align:center"><h2>Мерекеңіз қай күні?</h2><p style="margin-bottom:22px">Күнін жазыңыз, бос па екенін айтамын</p><button class="btn">Күнімді тексеру</button></section>
+<footer><p>Бұл демо-сайт: шебер, баға және мәлімет ойдан алынған.</p><p>Сайтты жасаған <a href="https://www.instagram.com/aruzhan_er1ankyzy/">@aruzhan_er1ankyzy</a></p></footer>
+<div id="msg" role="status" hidden>Бұл демо. Нақты сайтта осы батырма WhatsApp немесе директ ашады.</div>
+<script>{
+const $=i=>document.getElementById(i);let id=0;
+const edge=x=>80+18*Math.sqrt(Math.max(0,1-((x-100)/70)**2));
+const top_={
+cherry:()=>[[58,78],[80,70],[104,68],[128,71],[146,79],[122,88],[92,90],[70,87]].map(([x,y])=>`<path d="M${x} ${y-8}q2-12 9-15" stroke="#4d6b2f" stroke-width="2" fill="none"/><circle cx="${x}" cy="${y-5}" r="9" fill="#d81f42"/><circle cx="${x-3}" cy="${y-8}" r="2.6" fill="#ff9db0"/>`).join(''),
+berry:()=>[[66,74],[84,69],[102,66],[120,69],[137,75],[76,82],[95,80],[114,81],[130,84],[103,90]].map(([x,y],i)=>`<circle cx="${x}" cy="${y-4}" r="9" fill="${i%3?'#4a45a8':'#d81f42'}"/><circle cx="${x-3}" cy="${y-7}" r="2.4" fill="#ffffffa0"/>`).join(''),
+flower:()=>[[72,74,14],[104,68,17],[134,77,13],[98,86,11]].map(([x,y,r],i)=>[0,72,144,216,288].map(a=>`<ellipse cx="${x}" cy="${y-r*.62}" rx="${r*.44}" ry="${r*.6}" fill="${i%2?'#fff':'#ffb3c4'}" transform="rotate(${a} ${x} ${y})"/>`).join('')+`<circle cx="${x}" cy="${y}" r="${r*.3}" fill="#f2b01e"/>`).join(''),
+choco:()=>[[68,80,-18],[90,78,8],[112,80,-6],[134,82,16]].map(([x,y,a])=>`<g transform="rotate(${a} ${x} ${y})"><rect x="${x-9}" y="${y-32}" width="18" height="36" rx="3" fill="#5a2c1c"/><path d="M${x-9} ${y-20}h18M${x-9} ${y-8}h18" stroke="#8a4b33" stroke-width="2"/></g>`).join('')};
+const cake=(body,drip,t)=>{const g='g'+id++,L=[14,28,10,32,16,26,12];let d=`M30 80`;
+L.forEach((l,i)=>{const a=30+i*20;d+=`L${a} ${edge(a)+l*.45}V${edge(a+10)+l-8}a10 9 0 0 0 20 0V${edge(a+20)+4}`});d+='L170 80Z';
+return `<defs><linearGradient id="${g}"><stop stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2a1040" stop-opacity=".28"/></linearGradient></defs><path d="M30 80v72a70 18 0 0 0 140 0v-72z" fill="${body}"/><path d="${d}" fill="${drip}"/><path d="M30 80v72a70 18 0 0 0 140 0v-72z" fill="url(#${g})"/><ellipse cx="100" cy="80" rx="70" ry="18" fill="${drip}"/><ellipse cx="96" cy="77" rx="58" ry="12" fill="#fff" opacity=".22"/>${top_[t]()}`};
+const plate='<ellipse cx="100" cy="161" rx="94" ry="20" fill="#c9a43f" opacity=".45"/><ellipse cx="100" cy="156" rx="90" ry="19" fill="#fff"/><ellipse cx="100" cy="154" rx="76" ry="15" fill="#e6e2f3"/>';
+const svg=(c,l)=>`<svg viewBox="0 30 200 156" role="img" aria-label="${l}">${plate}${c}</svg>`;
+$('hero').innerHTML=`<svg viewBox="0 -14 200 196" role="img" aria-label="Шие салынған екі қабатты торт">${plate}${cake('#fff3f0','#d81f42','flower').replace(/<g .*$/,'')}<g transform="translate(33 -32) scale(.67)">${cake('#ffb3c4','#fffdf8','cherry')}</g></svg>`;
+$('menu').innerHTML=[['Туған күн','Жидек пен крем','10 000 ₸/кг',['#fff3f0','#4a45a8','berry']],['Үйлену тойы','Тірі гүлге ұқсас декор','14 000 ₸/кг',['#fffdf8','#ffd0da','flower']],['Шоколад','Бельгиялық шоколад','12 000 ₸/кг',['#8a4b33','#4a2115','choco']],['Шиелі классика','Шие және қаймақ','9 000 ₸/кг',['#ffb3c4','#fffdf8','cherry']]].map(([n,p,c,k])=>`<div>${svg(cake(...k),n+' торты')}<h3>${n}</h3><p>${p}</p><b>${c}</b></div>`).join('');
+$('fill').innerHTML=[['Қызыл барқыт','Қызыл бисквит, крем-чиз','#a3142f','#fff'],['Балды','Бал қатпары, қаймақ','#c77b2b','#fff3d6'],['Сникерс','Шоколад, карамель, жержаңғақ','#5a2c1c','#e8a94a'],['Жидекті','Ваниль бисквиті, жидек пюресі','#f6d58b','#d81f42']].map(([n,p,a,b])=>`<div class="fill"><i style="background:repeating-linear-gradient(${a} 0 14px,${b} 14px 21px)"></i><div><h3>${n}</h3><p>${p}</p></div></div>`).join('');
+let t;for(const b of document.querySelectorAll('.btn'))b.addEventListener('click',()=>{$('msg').hidden=false;clearTimeout(t);t=setTimeout(()=>$('msg').hidden=true,3500)});
+}</script></body></html>
