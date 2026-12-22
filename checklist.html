@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сайттағы 7 блок чек-листі</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Oswald:wght@700&display=swap">
+<style>
+@page{size:540px 675px;margin:0}
+*{box-sizing:border-box}body{margin:0;background:#0b0709;font:500 21px/1.4 Montserrat,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.p{width:540px;height:675px;margin:auto;padding:38px 36px;overflow:hidden;break-after:page;display:flex;flex-direction:column;justify-content:space-between;background:#fbf6f7;color:#241018}
+.p:last-of-type{break-after:auto}
+.d{background:linear-gradient(160deg,#7a2545,#0b0709 75%);color:#fff}
+h1,h2{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:700;text-transform:uppercase;line-height:1.12;margin:0;letter-spacing:-.01em}
+h1{font-size:84px}h2{font-size:40px}.d h2{font-size:52px}
+p{margin:0}.d p{font-size:21px}.d ul{margin:12px 0}
+ul{list-style:none;margin:16px 0;padding:0}li{padding-left:36px;position:relative;margin:9px 0}
+li::before{content:"";position:absolute;left:0;top:4px;width:20px;height:20px;border:2.5px solid #b3325f;border-radius:5px}
+.d li::before{border-color:#ff8fb1}
+.ex{background:#ffd3e0;border-radius:12px;padding:14px 18px;font-size:20px}
+a.b{display:block;background:#ff8fb1;color:#241018;border-radius:12px;padding:20px;text-align:center;font-weight:700;font-size:20px;text-decoration:none}
+</style></head><body>
+<div class="p d"><p>Тегін чек-лист</p><div><h1>Сайтта болуы керек 7&nbsp;блок</h1><p style="margin-top:22px">Taplink бетіңізді ашып, бар тармақтарын белгілеп шығыңыз</p></div><p>@aruzhan_er1ankyzy</p></div>
+<div id="x" style="display:contents"></div>
+<div class="p d"><div><h2>10 секундтық тест</h2><p style="margin-top:12px">Бетіңізді сізді танымайтын адамға 10 секунд көрсетіп, сұраңыз:</p><ul style="font-size:21px"><li>Мен не сатамын?</li><li>Бағасы қанша?</li><li>Тапсырыс беру үшін қайда басу керек?</li></ul><p>Қайсысына жауап бере алмаса, сол блоктан бастаңыз.</p></div>
+<div><p style="margin-bottom:18px"><b>Қай блок жоқ екен?</b> Директке нөмірін жазыңыз, қалай толтыруға болатынын айтамын.</p><a class="b" href="https://ig.me/m/aruzhan_er1ankyzy">Директке жазу</a><p style="margin-top:14px;text-align:center">@aruzhan_er1ankyzy</p></div></div>
+<script>{
+const B=[
+['Бірінші экран',['Не істейтініңіз бір сөйлеммен жазылған','Кімге арналғаны түсінікті','Батырма бірден көрініп тұр'],'«Алматыда тапсырыспен торт жасаймын. 2&nbsp;күнде дайын»'],
+['Клиенттің мәселесі',['Клиентті мазалайтын 3–4 жағдай бар','Клиенттің өз сөзімен жазылған'],'«Мерекеге 3 күн қалды, ал торт әлі жоқ»'],
+['Қызмет және нәтиже',['Клиент нақты не алатыны тізілген','Мерзімі көрсетілген'],'«1,5 сағат кеңес + жазбаша жоспар»'],
+['Жұмыстар мен пікірлер',['Кемінде 3 жұмыстың фотосы бар','Пікірлер нақты және рұқсатпен алынған'],'Пікір әлі жоқ болса, жұмыс процесін көрсетіңіз'],
+['Бағасы',['Баға немесе «... теңгеден» деп жазылған','Бағаға не кіретіні түсінікті','3 пакеттен артық емес'],'«Лендинг: 60 000 ₸, 7 блокқа дейін»'],
+['Жиі сұрақтар',['Директтегі ең жиі 3–5 сұраққа жауап бар','Төлем мен жеткізу тәртібі жазылған'],'«Алдын ала төлем қанша?»'],
+['Байланыс батырмасы',['Батырмада нақты әрекет жазылған','Бет басында да, соңында да бар','Телефоннан басып тексерілген'],'«Толығырақ» емес, «Торт тапсырыс беру»']];
+const h=([t,l,e],i)=>`<div><h2>${i+1}. ${t}</h2><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul><p class="ex">${e}</p></div>`;
+let o='';for(let i=0;i<7;i+=2)o+=`<div class="p">${B.slice(i,i+2).map((b,j)=>h(b,i+j)).join('')}${i==6?'<div><h2>Нәтижеңізді санаңыз</h2><p style="margin-top:12px">Барлық тармағы белгіленген блоктар:</p><ul><li><b>6–7 блок:</b> бет дайын, енді адам әкеліңіз</li><li><b>3–5 блок:</b> алдымен баға мен батырманы түзетіңіз</li><li><b>0–2 блок:</b> бетті қайта құрған тиімдірек</li></ul></div>':''}</div>`;
+document.getElementById('x').innerHTML=o}</script></body></html>
