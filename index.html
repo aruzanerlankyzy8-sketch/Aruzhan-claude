@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<title>Компьютерлік визуализация куизі</title>
+<meta name="claude:search" content="Қазақ тіліндегі «Компьютерлік визуализация» пәнінің 300 сұрақтық емтихан куизі. Жаттығу, уақытпен емтихан, қателермен жұмыс режимдері және дұрыс жауаптар тізімі бар. Мұздай көк фон, қызғылт екпін, 300 ұяшықты прогресс картасы. Exam quiz, multiple-choice test, flashcards.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e6f5fa);--card:light-dark(#fff,#0d3242);--soft:light-dark(#466470,#a3c3cf);--line:light-dark(#a9ccd8,#2b5669);--pink:light-dark(#c90a57,#ff6ba2);--on:light-dark(#fff,#06222e);--ok:light-dark(#00694a,#5fdcab);--okbg:light-dark(#d5f5e6,#0b4a3a);--bad:light-dark(#b3261e,#ff9b90);--badbg:light-dark(#fde3df,#54272a);--cell:light-dark(#b9dae5,#1b4557)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+main,header{max-width:1120px;margin:auto;padding:0 max(16px,3vw)}
+header{padding-top:28px}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.08;margin:0 0 18px;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:22px;line-height:1.25;margin:0 0 12px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:8px 16px;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--pink);border-color:var(--pink);color:var(--on)}
+select,input[type=search]{min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:8px 12px;width:100%}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:16px}
+nav button{padding:8px 4px}
+nav [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.set{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:18px}
+.set label{font-size:14px;color:var(--soft);flex:1 1 150px}
+.set label.c{display:flex;align-items:center;gap:8px;min-height:44px;flex:0 1 auto;color:var(--ink);font-size:16px}
+.c input{width:20px;height:20px;accent-color:var(--pink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start;padding-bottom:56px}
+.card{background:var(--card);border-radius:18px;padding:clamp(18px,3vw,34px)}
+.top{display:flex;justify-content:space-between;gap:12px;color:var(--soft);font-weight:500;font-variant-numeric:tabular-nums}
+.bar{height:6px;border-radius:3px;background:var(--cell);margin:10px 0 22px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pink)}
+#q{font-size:clamp(18px,2.2vw,22px);line-height:1.38;font-weight:600;margin:0 0 20px;outline:0}
+#o{display:grid;gap:10px}
+#o button{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:start;font-weight:500;padding:12px 14px;min-height:52px}
+#o button:disabled{opacity:1}
+#o b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--cell);font-size:14px}
+#o em{font-style:normal;font-size:14px;font-weight:600}
+@media(hover:hover){#o button:enabled:hover{border-color:var(--pink)}}
+#o .sel{border-color:var(--pink);box-shadow:inset 0 0 0 1px var(--pink)}
+#o .ok{border-color:var(--ok);background:var(--okbg)}#o .ok em{color:var(--ok)}
+#o .no{border-color:var(--bad);background:var(--badbg)}#o .no em{color:var(--bad)}
+#n{margin:16px 0 0;font-weight:500}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.act .go{margin-inline-start:auto}
+aside p{margin:0 0 10px}
+#map{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px}
+#map i{aspect-ratio:1;border-radius:3px;background:var(--cell);cursor:pointer}
+#map .r{background:var(--ok)}#map .w{background:var(--bad)}#map .now{outline:2.5px solid var(--ink);outline-offset:1px}
+.key{font-size:14px;color:var(--soft)}
+.big{font-size:clamp(56px,10vw,96px);line-height:1;font-weight:700;letter-spacing:-.04em;margin:0 0 8px;font-variant-numeric:tabular-nums}
+ol.l{list-style:none;margin:18px 0 0;padding:0}
+ol.l li{padding:14px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+ol.l p{margin:0 0 6px;font-weight:500}ol.l span{display:block}.g{color:var(--ok);font-weight:600}.x{color:var(--bad)}.k{color:var(--soft);font-size:14px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}#map{grid-template-columns:repeat(25,minmax(0,1fr));gap:2px}}
+@media(max-width:480px){nav button{font-size:14px}.act button{flex:1}.act .go{flex:1 0 100%}#map{grid-template-columns:repeat(20,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+<h1>Компьютерлік визуализация: 300 сұрақ</h1>
+<nav aria-label="Режим" id="nav">
+<button id="m-train" data-m="train">Жаттығу</button><button id="m-exam" data-m="exam">Емтихан</button><button id="m-err" data-m="err">Қателер</button><button id="m-key" data-m="key">Жауаптар</button>
+</nav>
+<div class="set" id="set">
+<label>Сұрақтар<select id="range"></select></label>
+<label id="cntL">Сұрақ саны<select id="cnt"><option>20</option><option>30</option><option selected>50</option><option>100</option><option value="300">Барлығы</option></select></label>
+<label id="timL">Уақыт<select id="tim"><option value="0">Шектеусіз</option><option value="1" selected>1 сұраққа 1 минут</option><option value="0.5">1 сұраққа 30 секунд</option></select></label>
+<label class="c"><input type="checkbox" id="mix">Сұрақтарды араластыру</label>
+<button class="go" id="start">Бастау</button>
+</div>
+</header>
+<main>
+<div class="two">
+<section class="card" id="main">
+<div id="quiz">
+<div class="top"><span id="pos"></span><span id="info"></span></div>
+<div class="bar"><i id="fill"></i></div>
+<h2 id="q" tabindex="-1"></h2>
+<div id="o"></div>
+<p id="n" aria-live="polite"></p>
+<div class="act"><button id="prev">Артқа</button><button id="fin">Аяқтау</button><button class="go" id="next">Келесі</button></div>
+</div>
+<div id="res" hidden></div>
+<div id="keyv" hidden><h2>Дұрыс жауаптар</h2><input type="search" id="find" placeholder="Сұрақ нөмірі немесе сөз" aria-label="Жауаптардан іздеу"><ol class="l" id="list"></ol></div>
+</section>
+<aside>
+<h2>Прогресс</h2>
+<p id="stat"></p>
+<div id="map" aria-hidden="true"></div>
+<p class="key" style="margin-top:12px">Жасыл – дұрыс, қызыл – қате. Ұяшықты бассаңыз, сол сұрақ ашылады.</p>
+<button id="reset">Прогресті тазалау</button>
+</aside>
+</div>
+</main>
+<script src="questions.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),L='ABCDE',KEY='kv-quiz-1',all=QUESTIONS.map((_,i)=>i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let st={hist:{},mode:'train',s:null};
+try{st={...st,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+$('range').innerHTML='<option value="0-300">1–300 (барлығы)</option>'+[0,50,100,150,200,250].map(a=>`<option value="${a}-${a+50}">${a+1}–${a+50}</option>`).join('');
+$('map').innerHTML=all.map(i=>`<i data-i="${i}" title="${i+1}-сұрақ"></i>`).join('');
+const cells=[...$('map').children];
+// s: {kind, ids, perm (нұсқалар реті), ans, i, end, done}
+const make=(kind,ids,min=0)=>({kind,ids,perm:ids.map(q=>shuf(QUESTIONS[q][1].map((_,k)=>k))),ans:{},i:0,end:min?Date.now()+min*60000:0,done:false});
+const pool=()=>{const[a,b]=$('range').value.split('-').map(Number);return all.slice(a,b)};
+const wrong=()=>all.filter(i=>st.hist[i]===0);
+function start(){
+  const m=st.mode;let ids=m==='err'?wrong():pool();
+  if($('mix').checked||m==='exam')ids=shuf(ids);
+  if(m==='exam')ids=ids.slice(0,+$('cnt').value);
+  st.s=ids.length?make(m,ids,m==='exam'?ids.length*+$('tim').value:0):null;
+  save();draw();
+}
+const right=(s,i)=>s.ans[i]===QUESTIONS[s.ids[i]][2];
+const score=s=>s.ids.filter((_,i)=>right(s,i)).length;
+function finish(){
+  const s=st.s;if(!s||s.done)return;
+  s.done=true;
+  if(s.kind==='exam')s.ids.forEach((q,i)=>{if(i in s.ans)st.hist[q]=right(s,i)?1:0});
+  save();draw();scrollTo(0,0);
+}
+function pick(k){
+  const s=st.s;if(!s||s.done)return;
+  if(s.kind!=='exam'){if(s.i in s.ans)return;s.ans[s.i]=k;st.hist[s.ids[s.i]]=right(s,s.i)?1:0}else s.ans[s.i]=k;
+  save();draw();
+}
+let armed=false;
+function go(d){
+  const s=st.s;if(!s||s.done)return;
+  if(d>0&&s.i===s.ids.length-1)return tryFinish();
+  s.i=Math.max(0,Math.min(s.ids.length-1,s.i+d));armed=false;save();draw();$('q').focus({preventScroll:true});
+  if($('main').getBoundingClientRect().top<0)$('main').scrollIntoView();
+}
+function tryFinish(){
+  const s=st.s,left=s.ids.length-Object.keys(s.ans).length;
+  if(left&&!armed){armed=true;$('n').textContent=`${left} сұраққа жауап берілмеді. Аяқтау үшін қайта басыңыз.`;return}
+  armed=false;finish();
+}
+function item(q,mine){
+  const[t,o,c,n]=QUESTIONS[q];
+  return `<li><p>${q+1}. ${esc(t)}</p>${mine===undefined?'':`<span class="x">Сіздің жауабыңыз: ${mine===null?'берілмеді':esc(o[mine])}</span>`}<span class="g">${mine===undefined?L[c]+') ':'Дұрысы: '}${esc(o[c])}</span>${n?`<span class="k">${esc(n)}</span>`:''}</li>`;
+}
+function drawKey(){
+  const f=$('find').value.trim().toLowerCase();
+  const r=all.filter(i=>!f||(/^\d+$/.test(f)?String(i+1)===f:(QUESTIONS[i][0]+' '+QUESTIONS[i][1][QUESTIONS[i][2]]).toLowerCase().includes(f)));
+  $('list').innerHTML=r.map(i=>item(i)).join('')||'<li>Ештеңе табылмады. Басқа сөзбен іздеп көріңіз.</li>';
+}
+function draw(){
+  const m=st.mode,s=st.s,key=m==='key';
+  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  $('m-err').textContent=`Қателер (${wrong().length})`;
+  $('set').hidden=key;$('cntL').hidden=$('timL').hidden=m!=='exam';$('range').parentNode.hidden=m==='err';$('mix').parentNode.hidden=m==='exam';
+  $('keyv').hidden=!key;$('quiz').hidden=key||!s||s.done;$('res').hidden=key||!!(s&&!s.done);
+  cells.forEach((c,i)=>c.className=(st.hist[i]===1?'r':st.hist[i]===0?'w':'')+(!key&&s&&!s.done&&s.ids[s.i]===i?' now':''));
+  const h=Object.values(st.hist),ok=h.filter(x=>x===1).length;
+  $('stat').textContent=`${h.length} / 300 жауап берілді, ${ok} дұрыс, ${h.length-ok} қате`;
+  if(key)return drawKey();
+  if(!s){$('res').innerHTML=m==='err'?'<h2>Қате жоқ</h2><p>Жаттығуда немесе емтиханда қате кеткен сұрақтар осында жиналады.</p>':'<h2>Режимді таңдап, «Бастау» батырмасын басыңыз</h2>';return}
+  if(s.done){
+    const n=s.ids.length,g=score(s),p=Math.round(g/n*100),bad=s.ids.map((q,i)=>[q,i]).filter(([,i])=>!right(s,i));
+    $('res').innerHTML=`<p class="big">${p}%</p><h2>Дұрыс жауап: ${g} / ${n}</h2>`+(bad.length?`<p>Төменде қате кеткен және жауапсыз қалған сұрақтар.</p><button class="go" id="again">Осыларды қайта тапсыру</button><ol class="l">${bad.map(([q,i])=>item(q,s.ans[i]??null)).join('')}</ol>`:'<p>Бәрі дұрыс.</p>');
+    if(bad.length)$('again').onclick=()=>{st.mode='train';st.s=make('train',bad.map(b=>b[0]));save();draw();scrollTo(0,0)};
+    return;
+  }
+  const q=s.ids[s.i],[t,o,c,n]=QUESTIONS[q],a=s.ans[s.i],show=s.kind!=='exam'&&a!==undefined;
+  $('pos').textContent=`${s.i+1} / ${s.ids.length}`;
+  $('fill').style.width=(s.i+1)/s.ids.length*100+'%';
+  $('q').textContent=`${q+1}. ${t}`;
+  $('o').innerHTML=s.perm[s.i].map((k,j)=>{
+    const cl=show?(k===c?'ok':k===a?'no':''):k===a?'sel':'',tx=show?(k===c?'Дұрыс':k===a?'Қате':''):'';
+    return `<button data-k="${k}" class="${cl}" ${show?'disabled':''} aria-pressed="${k===a}"><b>${L[j]}</b><span>${esc(o[k])}</span><em>${tx}</em></button>`}).join('');
+  $('n').textContent=show?(a===c?'Дұрыс жауап.':'Қате. Дұрысы: '+o[c]+'.')+(n?' Есептеу: '+n+'.':''):'';
+  $('prev').disabled=!s.i;$('next').textContent=s.i===s.ids.length-1?'Нәтижені көру':'Келесі';
+  tick();
+}
+function tick(){
+  const s=st.s;if(!s||s.done||st.mode==='key')return;
+  if(!s.end){$('info').textContent=s.kind==='exam'?`Жауап берілді: ${Object.keys(s.ans).length}`:`Дұрыс: ${score(s)}`;return}
+  const r=Math.ceil((s.end-Date.now())/1000);
+  if(r<=0)return finish();
+  $('info').textContent=`Қалған уақыт ${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}`;
+}
+setInterval(tick,1000);
+$('nav').onclick=e=>{const m=e.target.dataset.m;if(!m)return;st.mode=m;armed=false;
+  if(m==='key'||(st.s&&st.s.kind===m&&!st.s.done)){save();draw()}
+  else if(m==='exam'){st.s=null;save();draw()}else start()};
+$('start').onclick=()=>{armed=false;start()};
+$('o').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.k)};
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('fin').onclick=tryFinish;
+$('find').oninput=drawKey;
+$('map').onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;
+  const s=st.s;
+  if(s&&!s.done&&s.kind==='exam'){const j=s.ids.indexOf(+i);if(j<0)return;s.i=j}
+  else{st.s=make('train',all);st.s.i=+i}
+  st.mode=st.s.kind;save();draw();$('main').scrollIntoView({block:'nearest'})};
+let sure=0;
+$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Растау: бәрін өшіру';setTimeout(()=>{sure=0;$('reset').textContent='Прогресті тазалау'},4000);return}
+  sure=0;$('reset').textContent='Прогресті тазалау';st={hist:{},mode:'train',s:make('train',all)};save();draw()};
+addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey||st.mode==='key'||!st.s||st.s.done)return;
+  const n=+e.key;
+  if(n>=1&&n<=5){const k=st.s.perm[st.s.i][n-1];if(k!==undefined)pick(k)}
+  else if(e.key==='ArrowRight'||(e.key==='Enter'&&e.target.tagName!=='BUTTON'))go(1);
+  else if(e.key==='ArrowLeft')go(-1)});
+if(!st.s&&st.mode==='train')st.s=make('train',all);
+draw();
+}
+</script>
+</body>
+</html>
